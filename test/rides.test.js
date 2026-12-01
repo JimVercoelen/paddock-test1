@@ -39,7 +39,19 @@ describe('1. runs with no installed dependencies', () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
     assert.equal(pkg.scripts.test, 'node --test');
     assert.equal(pkg.dependencies, undefined);
-    assert.equal(pkg.devDependencies, undefined);
+    // The only dev package is Playwright, for the browser checks (`npm run test:browser`).
+    assert.deepEqual(Object.keys(pkg.devDependencies || {}), ['@playwright/test']);
+  });
+
+  it('the tests in test/ load only Node built-ins and the repo\'s own files', () => {
+    const dir = __dirname;
+    fs.readdirSync(dir).filter((name) => name.endsWith('.js')).forEach((name) => {
+      const source = fs.readFileSync(path.join(dir, name), 'utf8');
+      const loaded = [...source.matchAll(/require\(\s*['"]([^'"]+)['"]\s*\)/g)].map((m) => m[1]);
+      loaded.forEach((id) => {
+        assert.ok(id.startsWith('node:') || id.startsWith('.'), name + ' loads ' + id);
+      });
+    });
   });
 });
 
