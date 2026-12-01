@@ -1,7 +1,7 @@
 /*
  * Ride log design system (RIDE-2).
  * Background #f4f6f8, white cards (1px #e1e5ea, 14px radius), accent green #1f6f54,
- * error red #b42318, muted text #5b6577. Tap targets at least 44px.
+ * error red #b42318, muted text #5b6577. Tap targets at least 44px (Delete 36px).
  * One centred column (max 640px); fields stack on phones (<= 480px).
  */
 *,
@@ -231,6 +231,30 @@ li.ride:first-child {
   font-size: 15px;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
+}
+
+.del {
+  flex: none;
+  min-height: 36px;
+  margin-top: -6px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #b42318;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.del:hover {
+  background: #fdecea;
+}
+
+.del:focus-visible {
+  outline: 3px solid #f4b8b0;
+  outline-offset: 1px;
 }
 
 .empty {
