@@ -1,6 +1,7 @@
 /*
  * Ride log page code: reads the form, calls RideLog (rides.js), renders the
- * total and the ride list, shows field errors and the save-failed banner.
+ * total and the ride list, shows field errors and the save-failed banner,
+ * and deletes a ride after the browser's confirm().
  * All logic lives in rides.js; this file only talks to the DOM and localStorage.
  *
  * Classic script (loaded after rides.js), so the page works when opened from a file.
@@ -228,6 +229,48 @@
     el.inputs.km.focus();
   }
 
+  function findRide(id) {
+    for (var i = 0; i < rides.length; i++) {
+      if (rides[i].id === id) return rides[i];
+    }
+    return null;
+  }
+
+  // After a delete, focus goes to the ride that took its place (or the one
+  // above it); with no rides left, to Distance so the next ride can be added.
+  function focusAfterDelete(index) {
+    var buttons = el.list.querySelectorAll('button.del');
+    var target = buttons[Math.min(index, buttons.length - 1)];
+    if (target) target.focus();
+    else el.inputs.km.focus();
+  }
+
+  function onListClick(event) {
+    var button = event.target.closest('button.del');
+    if (!button || !el.list.contains(button)) return;
+
+    var ride = findRide(button.dataset.id);
+    if (!ride) return;
+
+    var message = COPY.deleteConfirm(formatDate(ride.date), RideLog.formatKm(ride.km));
+    if (!window.confirm(message)) return;
+
+    var buttons = Array.prototype.slice.call(el.list.querySelectorAll('button.del'));
+    var index = buttons.indexOf(button);
+
+    // Start from what is stored now, so a ride added in another tab isn't overwritten.
+    var next = RideLog.removeRide(RideLog.loadRides(storage), ride.id);
+    var saved = RideLog.saveRides(storage, next);
+    if (!saved.ok) {
+      // Storage refused the change: the ride is still stored, so it stays listed.
+      return;
+    }
+
+    rides = next;
+    render();
+    focusAfterDelete(index);
+  }
+
   // Another tab changed the rides: show the same list here.
   function onStorage(event) {
     if (event.key !== null && event.key !== RideLog.STORAGE_KEY) return;
@@ -238,6 +281,7 @@
   el.inputs.date.value = RideLog.todayISO();
   el.inputs.note.addEventListener('input', renderCounter);
   el.form.addEventListener('submit', onSubmit);
+  el.list.addEventListener('click', onListClick);
   window.addEventListener('storage', onStorage);
 
   renderCounter();
