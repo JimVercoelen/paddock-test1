@@ -4,17 +4,25 @@
 
 ## Languages
 
-None yet. The only tracked file is `README.md` (empty).
+- Plain JavaScript (ES5-style syntax in `rides.js` so it runs as a classic browser script without a build step).
 
 ## Runtime
 
+- Browser: plain `<script>` tags, works from `file://` (no ES modules).
+- Node >= 18 for the tests only.
+
 **Package Manager:**
-- None. No `package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml` or other manifest.
-- Lockfile: missing
+- npm. `package.json` at the root, no dependencies, so no lockfile.
 
 ## Frameworks
 
-None yet.
+None. Tests use Node's built-in `node:test` and `node:assert`.
+
+## Commands
+
+| What | Command |
+|------|---------|
+| Run the tests | `npm test` (runs `node --test`) |
 
 ## Configuration
 
@@ -23,16 +31,9 @@ None yet.
 
 ## Platform Requirements
 
-**Development:**
-- Only `git`.
-
 **Production:**
-- No deploy target.
-
-## Next step
-
-Pick the stack in the first feature, add its manifest and lockfile at the repo root, and update this file.
+- No deploy target yet; the page is a static file.
 
 ---
 
-*Stack analysis: 2026-12-01*
+*Stack analysis: 2026-12-01 (updated by RIDE-2)*

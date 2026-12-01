@@ -1,0 +1,14 @@
+{
+  "name": "ride-log",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A tiny, private ride log that keeps rides in the browser.",
+  "main": "rides.js",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED"
+}
