@@ -20,6 +20,7 @@ Rides are stored in your browser (localStorage, key `rideLog.rides.v1`). That me
 ## Code
 
 - `rides.js`: the logic (validation, sorting, total, delete, load and save). No DOM code; storage is passed in. Works as a classic browser script (`window.RideLog`) and in Node (`require('./rides.js')`).
+- `index.html`, `style.css`, `app.js`: the page. `app.js` reads the form, calls `rides.js`, renders the total and the list, and shows the error messages. Both scripts are classic scripts (no modules), so the page works when opened from a file.
 
 ## Run the tests
 
@@ -29,4 +30,14 @@ Needs Node 20 or newer.
 npm test
 ```
 
-This runs the unit tests in `test/` with Node's built-in test runner. CI runs the same on every pull request.
+This runs the unit tests in `test/` with Node's built-in test runner.
+
+The end-to-end tests in `e2e/` use Playwright (a dev dependency) and open `index.html` from disk in Chromium:
+
+```sh
+npm install
+npx playwright install chromium
+npm run test:e2e
+```
+
+CI runs both on every pull request.
