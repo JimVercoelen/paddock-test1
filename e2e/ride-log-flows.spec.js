@@ -78,7 +78,7 @@ test('flow-1: add, wrong input, delete (Cancel then OK), reload keeps the rides 
 });
 
 test('flow-2: deleting every ride leaves an empty log that stays empty after a reload', async ({ page }, testInfo) => {
-  await openPage(page);
+  const problems = await openPage(page);
   await addRide(page, { date: '2026-11-20', km: '40' });
   await addRide(page, { date: '2026-11-25', km: '12.5' });
   await expect(total(page)).toHaveText('52.5 km');
@@ -98,10 +98,12 @@ test('flow-2: deleting every ride leaves an empty log that stays empty after a r
   await expect(total(page)).toHaveText('0 km');
   expect(JSON.parse(await saved(page))).toEqual([]);
   await snap(page, testInfo, '2-after-reload');
+
+  expect(problems.errors).toEqual([]);
 });
 
 test('flow-3: rides added after a reload join the saved ones, and deleting still works', async ({ page }, testInfo) => {
-  await openPage(page);
+  const problems = await openPage(page);
   await addRide(page, { date: '2026-11-20', km: '40', note: 'Coast road' });
   await page.reload();
 
@@ -119,4 +121,6 @@ test('flow-3: rides added after a reload join the saved ones, and deleting still
   await expect(rows(page).first()).toContainText('2026-11-22');
   await expect(total(page)).toHaveText('15 km');
   await snap(page, testInfo, '1-after-second-reload');
+
+  expect(problems.errors).toEqual([]);
 });
