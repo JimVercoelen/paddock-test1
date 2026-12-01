@@ -21,7 +21,14 @@
     bannerTitle: "Couldn't save the ride in this browser",
     bannerBody: 'Your browser blocked or ran out of storage, so the ride wasn\'t added. ' +
       'Check that this site may store data (private windows often block it) and try again.',
-    noRides: 'No rides yet'
+    noRides: 'No rides yet',
+    deleteButton: 'Delete',
+    deleteLabel: function (date, km) {
+      return 'Delete ride of ' + date + ', ' + km + ' km';
+    },
+    deleteConfirm: function (date, km) {
+      return 'Delete the ride of ' + date + ' (' + km + ' km)? This can\'t be undone.';
+    }
   };
 
   var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -111,8 +118,16 @@
       body.appendChild(note);
     }
 
+    var del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'del';
+    del.textContent = COPY.deleteButton;
+    del.setAttribute('aria-label', COPY.deleteLabel(formatDate(ride.date), RideLog.formatKm(ride.km)));
+    del.dataset.id = ride.id;
+
     li.appendChild(date);
     li.appendChild(body);
+    li.appendChild(del);
     return li;
   }
 
