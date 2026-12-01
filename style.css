@@ -1,0 +1,275 @@
+/*
+ * Ride log design system (RIDE-2).
+ * Background #f4f6f8, white cards (1px #e1e5ea, 14px radius), accent green #1f6f54,
+ * error red #b42318, muted text #5b6577. Tap targets at least 44px.
+ * One centred column (max 640px); fields stack on phones (<= 480px).
+ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  background: #f4f6f8;
+  color: #1d2433;
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 32px 20px 48px;
+}
+
+h1 {
+  font-size: 28px;
+  margin: 0 0 20px;
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: 18px;
+  margin: 0 0 14px;
+}
+
+/* Total card */
+.total {
+  background: #1f6f54;
+  color: #fff;
+  border-radius: 14px;
+  padding: 18px 22px;
+  margin-bottom: 20px;
+}
+
+.total .label,
+.total .sub {
+  font-size: 14px;
+  opacity: 0.85;
+}
+
+.total .sub {
+  margin-top: 2px;
+}
+
+.total .value {
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.total .value small {
+  font-size: 20px;
+  font-weight: 600;
+  opacity: 0.9;
+  margin-left: 4px;
+}
+
+/* Cards */
+.card {
+  background: #fff;
+  border: 1px solid #e1e5ea;
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+/* Form */
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.field {
+  margin-bottom: 14px;
+  min-width: 0;
+}
+
+label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+label .opt {
+  font-weight: 400;
+  color: #5b6577;
+}
+
+.input {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #c5ccd6;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 16px;
+  background: #fff;
+  color: #1d2433;
+}
+
+.input::placeholder {
+  color: #8a93a3;
+}
+
+.input:focus {
+  outline: none;
+  border-color: #1f6f54;
+  box-shadow: 0 0 0 3px #d3ebe2;
+}
+
+.input[aria-invalid="true"] {
+  border-color: #b42318;
+  box-shadow: 0 0 0 3px #fde4e1;
+}
+
+.err {
+  color: #b42318;
+  font-size: 14px;
+  margin-top: 6px;
+}
+
+.hint {
+  color: #5b6577;
+  font-size: 13px;
+  margin-top: 6px;
+  text-align: right;
+}
+
+.btn {
+  display: inline-block;
+  min-height: 44px;
+  background: #1f6f54;
+  color: #fff;
+  border: 0;
+  border-radius: 10px;
+  padding: 11px 22px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: #195c46;
+}
+
+.btn:focus-visible {
+  outline: 3px solid #9fd3bf;
+  outline-offset: 2px;
+}
+
+.banner {
+  background: #fdecea;
+  border: 1px solid #f4b8b0;
+  color: #8c1d13;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  font-size: 15px;
+}
+
+.banner b {
+  display: block;
+}
+
+/* Ride list */
+.count {
+  color: #5b6577;
+  font-weight: 400;
+  font-size: 14px;
+  margin-left: 6px;
+}
+
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+li.ride {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 0;
+  border-top: 1px solid #eef1f4;
+}
+
+li.ride:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.ride .date {
+  width: 96px;
+  flex: none;
+  color: #5b6577;
+  font-size: 14px;
+  padding-top: 2px;
+}
+
+.ride .body {
+  flex: 1;
+  min-width: 0;
+}
+
+.ride .km {
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.ride .note {
+  color: #3a4456;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.empty {
+  text-align: center;
+  padding: 24px 8px;
+  color: #5b6577;
+}
+
+.empty .big {
+  font-size: 17px;
+  color: #1d2433;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+/* Phone: same content, stacked */
+@media (max-width: 480px) {
+  main {
+    padding: 20px 16px 32px;
+  }
+
+  h1 {
+    font-size: 24px;
+  }
+
+  .row {
+    grid-template-columns: 1fr;
+  }
+
+  .btn {
+    width: 100%;
+  }
+
+  li.ride {
+    flex-wrap: wrap;
+    gap: 2px 14px;
+  }
+
+  .ride .date {
+    width: 100%;
+  }
+}
