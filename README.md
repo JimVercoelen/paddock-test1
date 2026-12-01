@@ -18,6 +18,18 @@ npm test
 
 This runs Node's built-in test runner (`node --test`) on everything in `test/`.
 
+### Checks in a real browser
+
+The page is also checked in a headless Chromium with [Playwright](https://playwright.dev), opened straight from disk like a visitor would. These need a one-time install:
+
+```sh
+npm install
+npx playwright install chromium
+npm run test:browser
+```
+
+The checks live in `e2e/`. Screenshots of each step land in `test-results/screens/` and an HTML report in `test-results/report/` (not committed).
+
 ## Files
 
 | File | What it is |
@@ -26,4 +38,5 @@ This runs Node's built-in test runner (`node --test`) on everything in `test/`.
 | `styles.css` | The page's styles |
 | `app.js` | The page code: reads the form, asks before deleting, saves and redraws |
 | `rides.js` | The logic (check input, add, delete, sort, total, load and save), no DOM |
-| `test/` | The tests |
+| `test/` | The tests (`npm test`, nothing to install) |
+| `e2e/`, `playwright.config.js` | The checks in a real browser (`npm run test:browser`) |
