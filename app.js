@@ -18,7 +18,10 @@
         document: root.document,
         RideLog: root.RideLog,
         getStorage: function () { return root.localStorage; },
-        confirm: function (message) { return root.confirm(message); }
+        confirm: function (message) { return root.confirm(message); },
+        onStorageChange: function (listener) {
+          if (typeof root.addEventListener === 'function') root.addEventListener('storage', listener);
+        }
       });
     }
   }
@@ -74,7 +77,8 @@
 
   /**
    * Starts the page.
-   * options: { document, RideLog, getStorage: () => localStorage, confirm: (message) => boolean, today?: () => 'YYYY-MM-DD' }
+   * options: { document, RideLog, getStorage: () => localStorage, confirm: (message) => boolean,
+   *            today?: () => 'YYYY-MM-DD', onStorageChange?: (listener) => void (the window's 'storage' event) }
    * Returns a small handle for tests: { rides(), canSave() }.
    */
   function start(options) {
@@ -104,6 +108,12 @@
       storage = null;
       notice.textContent = STORAGE_OFF;
       notice.hidden = false;
+    }
+
+    // Another tab may have saved since this one last read: start every change from what is stored,
+    // so one tab never overwrites the other's rides.
+    function refresh() {
+      if (storage) rides = RideLog.load(storage);
     }
 
     function persist() {
@@ -173,6 +183,7 @@
 
     form.addEventListener('submit', function (event) {
       event.preventDefault();
+      refresh();
       var result = RideLog.addRide(rides, {
         date: inputs.date.value,
         km: inputs.km.value,
@@ -197,10 +208,20 @@
       if (!button) return;
       var id = button.getAttribute('data-id');
       if (!confirmFn(CONFIRM_DELETE)) return;
+      refresh();
       rides = RideLog.deleteRide(rides, id);
       persist();
       render();
     });
+
+    // A change saved in another tab shows here right away (key null: that tab cleared all storage).
+    if (typeof options.onStorageChange === 'function') {
+      options.onStorageChange(function (event) {
+        if (!storage || (event && event.key !== RideLog.STORAGE_KEY && event.key !== null)) return;
+        refresh();
+        render();
+      });
+    }
 
     if (!inputs.date.value) inputs.date.value = today();
     if (!storage) showStorageOff();

@@ -81,7 +81,8 @@ function openPage(options) {
     RideLog,
     getStorage: opts.getStorage || (() => storage),
     confirm: (message) => { confirms.push(message); return answer; },
-    today: () => '2026-12-01'
+    today: () => '2026-12-01',
+    onStorageChange: opts.onStorageChange
   });
   const $ = doc.byId;
   return {
@@ -282,7 +283,44 @@ describe('4. after a reload the rides and total are unchanged', () => {
   });
 });
 
-describe('4b. storage unavailable: the page works for the visit and says so', () => {
+describe('4b. two tabs on the same storage never lose each other\'s rides', () => {
+  it('a ride added in one tab survives an add in the other', () => {
+    const storage = memoryStorage();
+    const tabA = openPage({ storage });
+    const tabB = openPage({ storage });
+    tabA.add({ date: '2026-11-20', km: '10' });
+    tabB.add({ date: '2026-11-21', km: '5' });
+    assert.equal(tabB.stored().length, 2);
+    assert.equal(tabB.rows().length, 2);
+    assert.equal(tabB.total(), '15 km');
+  });
+
+  it('a delete in one tab keeps the ride the other tab added', () => {
+    const storage = memoryStorage();
+    const tabA = openPage({ storage });
+    const tabB = openPage({ storage });
+    tabA.add({ date: '2026-11-20', km: '10' });
+    tabB.add({ date: '2026-11-21', km: '5' });
+    tabA.clickDelete(0); // tabA still shows only its own ride
+    assert.deepEqual(tabA.stored().map((r) => r.date), ['2026-11-21']);
+    assert.equal(tabA.total(), '5 km');
+  });
+
+  it('redraws when the other tab saves (the storage event)', () => {
+    const storage = memoryStorage();
+    let listener = null;
+    const tabA = openPage({ storage, onStorageChange: (fn) => { listener = fn; } });
+    const tabB = openPage({ storage });
+    tabB.add({ date: '2026-11-21', km: '5' });
+    listener({ key: 'something-else' });
+    assert.equal(tabA.rows().length, 0, 'other keys are ignored');
+    listener({ key: RideLog.STORAGE_KEY });
+    assert.equal(tabA.rows().length, 1);
+    assert.equal(tabA.total(), '5 km');
+  });
+});
+
+describe('4c. storage unavailable: the page works for the visit and says so', () => {
   it('storage that throws when reached', () => {
     const page = openPage({ getStorage: () => { throw new Error('SecurityError'); } });
     assert.equal(page.$['storage-notice'].hidden, false);
