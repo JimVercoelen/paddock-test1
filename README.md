@@ -20,7 +20,7 @@ This runs Node's built-in test runner (`node --test`) on everything in `test/`.
 
 ### Checks in a real browser
 
-The page is also checked in a headless Chromium with [Playwright](https://playwright.dev), opened straight from disk like a visitor would. These need a one-time install:
+The page is also checked in a headless Chromium with [Playwright](https://playwright.dev), opened straight from disk like a visitor would. These need Node.js 20 or newer and a one-time install:
 
 ```sh
 npm install
