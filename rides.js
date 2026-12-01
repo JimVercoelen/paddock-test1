@@ -138,10 +138,12 @@
   /**
    * Returns a new list, newest date first. Same date: the later entry first
    * (higher createdAt; equal createdAt: the one added to the list later).
+   * Entries that are not rides (null, text) are left out.
    */
   function sortRides(rides) {
     var list = Array.isArray(rides) ? rides : [];
     return list
+      .filter(function (ride) { return ride && typeof ride === 'object'; })
       .map(function (ride, index) { return { ride: ride, index: index }; })
       .sort(function (a, b) {
         if (a.ride.date !== b.ride.date) return a.ride.date < b.ride.date ? 1 : -1;
@@ -212,9 +214,11 @@
   function save(storage, rides) {
     if (!storage || typeof storage.setItem !== 'function') return false;
     var list = Array.isArray(rides) ? rides : [];
-    var data = list.map(function (r) {
-      return { id: r.id, date: r.date, km: r.km, note: r.note, createdAt: r.createdAt };
-    });
+    var data = list
+      .filter(function (r) { return r && typeof r === 'object'; })
+      .map(function (r) {
+        return { id: r.id, date: r.date, km: r.km, note: r.note, createdAt: r.createdAt };
+      });
     try {
       storage.setItem(STORAGE_KEY, JSON.stringify(data));
       return true;

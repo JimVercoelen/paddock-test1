@@ -188,6 +188,11 @@ describe('3. sortRides', () => {
     assert.deepEqual(RideLog.sortRides([]), []);
     assert.deepEqual(RideLog.sortRides(undefined), []);
   });
+
+  it('leaves out entries that are not rides instead of crashing', () => {
+    const rides = addAll([{ date: '2026-11-01', km: 1 }, { date: '2026-11-02', km: 2 }]);
+    assert.deepEqual(RideLog.sortRides([null, rides[0], 'x', rides[1]]).map((r) => r.id), ['r2', 'r1']);
+  });
 });
 
 describe('4. totalKm', () => {
@@ -287,6 +292,12 @@ describe('6. load and save', () => {
     assert.equal(RideLog.save({}, []), false);
     const full = { setItem() { throw new Error('QuotaExceededError'); } };
     assert.equal(RideLog.save(full, [valid]), false);
+  });
+
+  it('skips entries that are not rides instead of throwing', () => {
+    const storage = memoryStorage();
+    assert.equal(RideLog.save(storage, [null, valid, 'x']), true);
+    assert.deepEqual(RideLog.load(storage), [valid]);
   });
 });
 
