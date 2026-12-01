@@ -1,0 +1,60 @@
+<!doctype html>
+<!-- Ride log: log motorcycle rides (date, km, note), list them newest first and show the total; kept in this browser (localStorage). Open this file directly, no server or build step. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ride log</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Ride log</h1>
+
+    <section class="total" aria-labelledby="total-label">
+      <div class="label" id="total-label">Total distance</div>
+      <div class="value" data-testid="total"><span id="total-km">0</span><small>km</small></div>
+      <div class="sub" id="total-sub">No rides yet</div>
+    </section>
+
+    <section class="card" aria-labelledby="form-heading">
+      <h2 id="form-heading">Add a ride</h2>
+      <form id="ride-form" novalidate>
+        <div class="banner" id="save-banner" role="alert" hidden></div>
+        <div class="row">
+          <div class="field">
+            <label for="ride-date">Date</label>
+            <input class="input" type="date" id="ride-date" name="date" aria-describedby="ride-date-err">
+            <div class="err" id="ride-date-err" hidden></div>
+          </div>
+          <div class="field">
+            <label for="ride-km">Distance (km)</label>
+            <input class="input" type="text" id="ride-km" name="km" inputmode="decimal" autocomplete="off" placeholder="e.g. 12.5" aria-describedby="ride-km-err">
+            <div class="err" id="ride-km-err" hidden></div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="ride-note">Note <span class="opt">(optional)</span></label>
+          <input class="input" type="text" id="ride-note" name="note" autocomplete="off" placeholder="e.g. Windy loop around the lake" aria-describedby="ride-note-err ride-note-count">
+          <div class="err" id="ride-note-err" hidden></div>
+          <div class="hint" id="ride-note-count">0 / 140</div>
+        </div>
+        <button class="btn" type="submit">Add ride</button>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="list-heading">
+      <h2 id="list-heading">Rides <span class="count" id="ride-count" hidden></span></h2>
+      <ul id="ride-list" hidden></ul>
+      <div class="empty" id="empty-state">
+        <div class="big">No rides yet</div>
+        Add your first ride above and it shows up here.
+      </div>
+    </section>
+  </main>
+
+  <!-- Classic scripts (not modules) so the page also works when opened from a file. -->
+  <script src="rides.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
