@@ -339,3 +339,31 @@ describe('todayISO', () => {
     }
   });
 });
+
+describe('rides.js has no DOM code and no dependencies (AC2)', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.join(__dirname, '..');
+  // Comments stripped so the file header's wording doesn't count.
+  const source = fs
+    .readFileSync(path.join(root, 'rides.js'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\/\/.*$/gm, '');
+
+  it('uses no DOM APIs', () => {
+    for (const word of ['document', 'innerHTML', 'textContent', 'addEventListener', 'querySelector', 'getElementById']) {
+      assert.ok(!source.includes(word), `rides.js mentions ${word}`);
+    }
+  });
+
+  it('requires nothing', () => {
+    assert.ok(!/\brequire\s*\(/.test(source), 'rides.js calls require');
+    assert.ok(!/\bimport\b/.test(source), 'rides.js imports');
+  });
+
+  // Dev dependencies (Playwright, from the page ticket) are fine; runtime ones are not.
+  it('package.json has no runtime dependencies', () => {
+    const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+    assert.equal(pkg.dependencies, undefined);
+  });
+});
