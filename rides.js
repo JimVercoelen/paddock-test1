@@ -1,3 +1,4 @@
+// rides.js: the ride log's logic (check input, add, delete, sort, total, load and save rides).
 /*
  * Ride log logic: no DOM, so it runs in Node's test runner and in the page.
  *
