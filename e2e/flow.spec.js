@@ -80,6 +80,7 @@ test('1. the full flow: add several rides, reload, delete one, delete all', asyn
 
   // Order, count and total.
   const checkFive = async () => {
+    await expect(rows(page)).toHaveCount(5); // waits for the render before reading the rows once
     expect(await listed(page)).toEqual(FIVE_RIDES);
     await expect(total(page)).toHaveText('173.2km');
     await expect(totalSub(page)).toHaveText('across 5 rides');
