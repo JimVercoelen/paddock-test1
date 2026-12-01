@@ -6,9 +6,15 @@
 
 | Layer | Tool | Tests | Command |
 |-------|------|-------|---------|
-| Unit | None | None | None |
+| Unit | `node:test` + `node:assert/strict` | `test/rides.test.js` | `npm test` |
 | Integration | None | None | None |
 | Checks through the screens | None | None | None |
+
+## Patterns
+
+- One `describe` per area (validate, addRide, sortRides, …); fixed ids and times are passed to `addRide` through `options.makeId` / `options.now`.
+- Storage is faked with a small in-memory object (`getItem` / `setItem`).
+- The browser path is checked by running `rides.js` in a `vm` context with a `window` and no `module`.
 
 ## CI
 
@@ -16,11 +22,9 @@ No CI (no `.github/workflows/`).
 
 ## What's missing
 
-- Unit tests: no test tool and no tests. Add the stack's usual runner with the first code.
-- Integration tests: no tool and no tests.
-- Checks through the screens: no tool and no tests (once there is a UI, add Playwright).
-- CI: nothing runs on pull requests. Add a workflow that runs the tests.
+- Checks through the screens: no tool yet (add Playwright once there is a page).
+- CI: nothing runs on pull requests.
 
 ---
 
-*Testing analysis: 2026-12-01*
+*Testing analysis: 2026-12-01 (updated by RIDE-2)*

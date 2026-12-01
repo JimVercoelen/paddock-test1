@@ -7,7 +7,11 @@
 ```
 paddock-test1/
 ├── .paddock/codebase/   # This code map
-└── README.md            # Repo description (empty)
+├── rides.js             # Ride log logic, no DOM (window.RideLog / module.exports)
+├── test/
+│   └── rides.test.js    # Its own tests (node:test)
+├── package.json         # npm test, no dependencies
+└── README.md            # Repo description
 ```
 
 ## Special Directories
@@ -19,8 +23,10 @@ paddock-test1/
 
 ## Where to Add New Code
 
-No layout is set yet. Follow the chosen stack's usual layout and record it here in the first feature's PR.
+- Logic without the DOM: `rides.js` (or a new root-level script in the same wrapper style).
+- Page code and markup: root-level `index.html`, `styles.css`, `app.js` (planned in RIDE-3).
+- Tests: `test/*.test.js`.
 
 ---
 
-*Structure analysis: 2026-12-01*
+*Structure analysis: 2026-12-01 (updated by RIDE-2)*
