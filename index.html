@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ride log</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="page">
+    <h1>Ride log</h1>
+
+    <p id="storage-notice" class="notice" role="status" hidden>Rides can't be saved in this browser</p>
+
+    <form id="ride-form" class="ride-form" novalidate>
+      <div class="field">
+        <label for="ride-date">Date</label>
+        <input id="ride-date" name="date" type="date" required>
+      </div>
+      <div class="field">
+        <label for="ride-km">Distance (km)</label>
+        <input id="ride-km" name="km" type="text" inputmode="decimal" autocomplete="off" placeholder="42.5" required>
+      </div>
+      <div class="field field-wide">
+        <label for="ride-note">Note <span class="optional">(optional)</span></label>
+        <input id="ride-note" name="note" type="text" maxlength="200" autocomplete="off" placeholder="Coast road">
+      </div>
+      <button type="submit" class="button">Add ride</button>
+      <p id="form-error" class="error" role="alert" aria-live="assertive"></p>
+    </form>
+
+    <p class="total">Total: <strong id="total-km">0 km</strong></p>
+
+    <p id="empty-list" class="empty">No rides yet.</p>
+    <ul id="ride-list" class="ride-list"></ul>
+  </main>
+
+  <script src="rides.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
