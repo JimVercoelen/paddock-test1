@@ -19,13 +19,13 @@ Then open http://localhost:5173.
 
 ## Tests
 
-| What | Command |
-| --- | --- |
-| Its own tests (Vitest, watch mode: `npm run test:watch`) | `npm test` |
-| Checks through the screens (Playwright, starts the page itself) | `npm run test:e2e` |
-| Lint | `npm run lint` |
-| Type check | `npm run typecheck` |
-| Formatting (fix with `npm run format`) | `npm run format:check` |
+| What                                                            | Command                |
+| --------------------------------------------------------------- | ---------------------- |
+| Its own tests (Vitest, watch mode: `npm run test:watch`)        | `npm test`             |
+| Checks through the screens (Playwright, starts the page itself) | `npm run test:e2e`     |
+| Lint                                                            | `npm run lint`         |
+| Type check                                                      | `npm run typecheck`    |
+| Formatting (fix with `npm run format`)                          | `npm run format:check` |
 
 Before the first screen check on a machine, install the browser once:
 
@@ -37,11 +37,11 @@ Every pull request runs all of the above (`.github/workflows/ci.yml`).
 
 ## Layout
 
-| Path | Holds |
-| --- | --- |
-| `src/` | The page: `App.tsx`, the look in `styles.css` |
-| `src/**/*.test.tsx` | Its own tests, next to the code they test |
-| `e2e/` | Checks through the screens |
+| Path                | Holds                                         |
+| ------------------- | --------------------------------------------- |
+| `src/`              | The page: `App.tsx`, the look in `styles.css` |
+| `src/**/*.test.tsx` | Its own tests, next to the code they test     |
+| `e2e/`              | Checks through the screens                    |
 
 ## The look
 
