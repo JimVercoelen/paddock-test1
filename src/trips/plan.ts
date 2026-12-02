@@ -97,8 +97,7 @@ export type PlanItemInput = {
 export function planItemError(input: PlanItemInput): string | null {
   const title = cleanName(input.title);
   if (!title) return 'Say what it is first.';
-  if (title.length > MAX_TITLE_LENGTH)
-    return `Keep it to ${MAX_TITLE_LENGTH} characters or fewer.`;
+  if (title.length > MAX_TITLE_LENGTH) return `Keep it to ${MAX_TITLE_LENGTH} characters or fewer.`;
   if (input.note.trim().length > MAX_NOTE_LENGTH)
     return `Keep the note to ${MAX_NOTE_LENGTH} characters or fewer.`;
   if (input.day !== null && !isDay(input.day)) return 'Pick a day from the list.';
@@ -117,7 +116,10 @@ function cleanItem(input: PlanItemInput): Omit<PlanItem, 'id'> {
 export function addPlanItem(trip: Trip, input: PlanItemInput, id: string = newId()): Result {
   const error = planItemError(input);
   if (error) return { ok: false, error };
-  return { ok: true, trip: { ...trip, planItems: [...trip.planItems, { id, ...cleanItem(input) }] } };
+  return {
+    ok: true,
+    trip: { ...trip, planItems: [...trip.planItems, { id, ...cleanItem(input) }] },
+  };
 }
 
 export function updatePlanItem(trip: Trip, itemId: string, input: PlanItemInput): Result {
@@ -130,7 +132,9 @@ export function updatePlanItem(trip: Trip, itemId: string, input: PlanItemInput)
     ok: true,
     trip: {
       ...trip,
-      planItems: trip.planItems.map((i) => (i.id === itemId ? { id: i.id, ...cleanItem(input) } : i)),
+      planItems: trip.planItems.map((i) =>
+        i.id === itemId ? { id: i.id, ...cleanItem(input) } : i,
+      ),
     },
   };
 }
