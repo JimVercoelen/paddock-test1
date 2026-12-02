@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useState, type FormEvent } from 'react';
+import { RowMenu } from '../components/RowMenu';
 import { Sheet } from '../components/Sheet';
 import { formatMoney } from '../money';
 import {
@@ -196,29 +197,6 @@ function TripRow({
 }: RowProps) {
   const total = tripTotalCents(trip);
   const costCount = trip.costs.length;
-  const menuRef = useRef<HTMLDivElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
-    function onPointer(event: PointerEvent) {
-      const target = event.target as Node;
-      if (!menuRef.current?.contains(target) && !buttonRef.current?.contains(target)) onCloseMenu();
-    }
-    function onKey(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        onCloseMenu();
-        buttonRef.current?.focus();
-      }
-    }
-    document.addEventListener('pointerdown', onPointer);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('pointerdown', onPointer);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [menuOpen, onCloseMenu]);
 
   return (
     <li className="row trip-row">
@@ -241,27 +219,17 @@ function TripRow({
           </span>
         </span>
       </button>
-      <button
-        ref={buttonRef}
-        type="button"
-        className="dots"
-        aria-label={`More for ${trip.name}`}
-        aria-haspopup="menu"
-        aria-expanded={menuOpen}
-        onClick={onToggleMenu}
-      >
-        ···
-      </button>
-      {menuOpen && (
-        <div ref={menuRef} className="menu" role="menu" aria-label={trip.name}>
-          <button type="button" role="menuitem" onClick={onRename}>
-            Rename
-          </button>
-          <button type="button" role="menuitem" className="danger-text" onClick={onDelete}>
-            Delete trip
-          </button>
-        </div>
-      )}
+      <RowMenu
+        buttonLabel={`More for ${trip.name}`}
+        menuLabel={trip.name}
+        open={menuOpen}
+        onToggle={onToggleMenu}
+        onClose={onCloseMenu}
+        items={[
+          { label: 'Rename', onSelect: onRename },
+          { label: 'Delete trip', danger: true, onSelect: onDelete },
+        ]}
+      />
     </li>
   );
 }
