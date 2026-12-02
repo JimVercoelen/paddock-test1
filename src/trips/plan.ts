@@ -3,6 +3,8 @@ import type { PlanItem, Trip } from './types';
 
 export const MAX_TITLE_LENGTH = 100;
 export const MAX_NOTE_LENGTH = 200;
+/** The longest trip: a year. Also stops a half-typed year (0202-06-12) from listing thousands of days. */
+export const MAX_TRIP_DAYS = 366;
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -24,6 +26,11 @@ function toDay(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
+/** Whole days from one real day to another. */
+function daysBetween(from: string, to: string): number {
+  return Math.round((toDate(to)!.getTime() - toDate(from)!.getTime()) / DAY_MS);
+}
+
 export function isDay(day: string): boolean {
   return toDate(day) !== null;
 }
@@ -41,6 +48,7 @@ export function tripDatesError(start: string | null, end: string | null): string
   const e = cleanDay(end);
   if (s === undefined || e === undefined) return 'Pick a date from the calendar.';
   if (s && e && e < s) return 'The trip can’t end before it starts.';
+  if (s && e && daysBetween(s, e) >= MAX_TRIP_DAYS) return 'A trip can last a year at most.';
   return null;
 }
 
@@ -50,13 +58,15 @@ export function setTripDates(trip: Trip, start: string | null, end: string | nul
   return { ok: true, trip: { ...trip, startDate: cleanDay(start)!, endDate: cleanDay(end)! } };
 }
 
-/** Every day of the trip, first to last; empty until both dates are set. */
+/** Every day of the trip, first to last (at most MAX_TRIP_DAYS); empty until both dates are set. */
 export function tripDays(trip: Pick<Trip, 'startDate' | 'endDate'>): string[] {
   const start = trip.startDate ? toDate(trip.startDate) : null;
   const end = trip.endDate ? toDate(trip.endDate) : null;
   if (!start || !end || end < start) return [];
   const days: string[] = [];
-  for (let t = start.getTime(); t <= end.getTime(); t += DAY_MS) days.push(toDay(new Date(t)));
+  for (let t = start.getTime(); t <= end.getTime() && days.length < MAX_TRIP_DAYS; t += DAY_MS) {
+    days.push(toDay(new Date(t)));
+  }
   return days;
 }
 

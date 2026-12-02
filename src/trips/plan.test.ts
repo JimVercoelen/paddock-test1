@@ -9,6 +9,7 @@ import {
   isDay,
   MAX_NOTE_LENGTH,
   MAX_TITLE_LENGTH,
+  MAX_TRIP_DAYS,
   planItemError,
   setTripDates,
   tripDatesError,
@@ -89,6 +90,18 @@ describe('trip dates', () => {
     expect(tripDays({ startDate: null, endDate: null })).toEqual([]);
     expect(tripDays({ startDate: '2026-06-12', endDate: null })).toEqual([]);
     expect(tripDays({ startDate: '2026-06-14', endDate: '2026-06-12' })).toEqual([]);
+  });
+
+  it('refuses a trip longer than a year, such as a half-typed year', () => {
+    expect(tripDatesError('2026-01-01', '2027-01-01')).toBeNull();
+    expect(tripDatesError('2026-01-01', '2027-01-02')).toBe('A trip can last a year at most.');
+    expect(tripDatesError('0202-06-12', '2026-06-14')).toBe('A trip can last a year at most.');
+  });
+
+  it('never lists more than a year of days, even from older saved dates', () => {
+    expect(tripDays({ startDate: '0202-06-12', endDate: '9999-12-31' })).toHaveLength(
+      MAX_TRIP_DAYS,
+    );
   });
 
   it('lists the days of a trip over a clock change without skipping or repeating one', () => {
