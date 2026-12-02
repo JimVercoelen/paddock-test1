@@ -7,7 +7,7 @@ type Props = {
 };
 
 /**
- * A bottom sheet over a dimmed page (the design's Rename and Delete trip).
+ * A bottom sheet over a dimmed page (the design's Rename and Delete trip, Plan item form).
  * Escape or a tap on the dimmed page closes it; focus moves into it and back afterwards.
  */
 export function Sheet({ title, onClose, children }: Props) {
@@ -23,7 +23,10 @@ export function Sheet({ title, onClose, children }: Props) {
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
     const sheet = sheetRef.current;
-    const first = sheet?.querySelector<HTMLElement>('input, button');
+    // A field marked `data-autofocus` wins; otherwise the first input or button.
+    const first =
+      sheet?.querySelector<HTMLElement>('[data-autofocus]') ??
+      sheet?.querySelector<HTMLElement>('input, button');
     (first ?? sheet)?.focus();
 
     function onKey(event: KeyboardEvent) {
