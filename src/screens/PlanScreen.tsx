@@ -1,3 +1,4 @@
+// The trip's Plan tab: its dates, and places and activities grouped by day, added and edited in the Plan item form.
 import { useCallback, useState, type FormEvent } from 'react';
 import { RowMenu } from '../components/RowMenu';
 import { Sheet } from '../components/Sheet';
