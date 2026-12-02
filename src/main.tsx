@@ -1,3 +1,4 @@
+// Entry point of the Trips page: loads the styles and renders <App /> into #root in index.html.
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
