@@ -712,7 +712,7 @@ h2 {
 
 /* With the page's room for the tab bar, keeps the last row clear of "+ Add" */
 .fab-spacer {
-  height: 72px;
+  height: calc(72px + env(safe-area-inset-bottom));
 }
 
 /* Place / Activity */
