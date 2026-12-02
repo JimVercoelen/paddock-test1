@@ -102,3 +102,29 @@ test('places and activities are added, edited and deleted, grouped by day', asyn
   await expect(dayHeadings(page)).toHaveText(['Fri 12 Jun']);
   await expect(page.getByRole('list', { name: 'Fri 12 Jun' }).getByRole('listitem')).toHaveCount(2);
 });
+
+test('the last item on a long plan stays tappable above "+ Add" and the tab bar', async ({
+  page,
+}) => {
+  await openNewTrip(page, 'Ardennes weekend');
+  await page.getByLabel('From').fill('2026-06-12');
+  await page.getByLabel('To').fill('2026-06-14');
+  for (let i = 1; i <= 8; i++)
+    await addItem(page, `Stop ${i}`, { day: i % 2 ? 'Fri 12' : 'Sat 13' });
+  await addItem(page, 'Last one', { kind: 'Activity', note: 'About 3 hours' });
+
+  // Scrolled to the very bottom, the last row's ⋯ button is what sits under a tap on it.
+  await page.mouse.wheel(0, 5000);
+  const last = page.getByRole('button', { name: 'More for Last one' });
+  await expect
+    .poll(() =>
+      last.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        return hit === el || el.contains(hit);
+      }),
+    )
+    .toBe(true);
+  await last.click();
+  await expect(page.getByRole('menuitem', { name: 'Edit' })).toBeVisible();
+});

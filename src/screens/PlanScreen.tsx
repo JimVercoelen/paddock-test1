@@ -131,6 +131,9 @@ export function PlanScreen({ trip, onChange }: Props) {
         })
       )}
 
+      {/* Room under the last row, so "+ Add" never covers its ⋯ button. */}
+      {!empty && <div className="fab-spacer" aria-hidden="true" />}
+
       {!empty && (
         <button
           type="button"

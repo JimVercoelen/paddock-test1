@@ -710,6 +710,11 @@ h2 {
   box-shadow: 0 6px 16px rgb(15 118 110 / 35%);
 }
 
+/* With the page's room for the tab bar, keeps the last row clear of "+ Add" */
+.fab-spacer {
+  height: 72px;
+}
+
 /* Place / Activity */
 .seg {
   display: flex;
