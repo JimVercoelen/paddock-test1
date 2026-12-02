@@ -1,5 +1,8 @@
+import { useState } from 'react';
 import { formatTripDates } from '../trips/trips';
 import type { Trip } from '../trips/types';
+import { CostFormScreen } from './CostFormScreen';
+import { CostsScreen } from './CostsScreen';
 import { PeopleScreen } from './PeopleScreen';
 import { PlanScreen } from './PlanScreen';
 
@@ -14,9 +17,31 @@ type Props = {
   onChange: (trip: Trip) => void;
 };
 
-/** Inside a trip: a back link, the section's title and the tab bar at the bottom. */
+/** The Cost form, open over the trip's tabs: a new cost, or the id of the one being edited. */
+type CostForm = { costId: string | null };
+
+/**
+ * Inside a trip: a back link, the section's title and the tab bar at the bottom.
+ * The Cost form is a page of its own, shown instead of the tabs while it is open.
+ */
 export function TripScreen({ trip, tab, onTab, onBack, onChange }: Props) {
+  const [costForm, setCostForm] = useState<CostForm | null>(null);
   const panelId = `panel-${tab.toLowerCase()}`;
+
+  // A cost that is gone (deleted) never reopens as a blank new one: the tabs show instead.
+  const editing = costForm?.costId ? trip.costs.find((c) => c.id === costForm.costId) : null;
+  if (costForm && (costForm.costId === null || editing)) {
+    return (
+      <CostFormScreen
+        key={costForm.costId ?? 'new'}
+        trip={trip}
+        cost={editing ?? null}
+        onChange={onChange}
+        onDone={() => setCostForm(null)}
+      />
+    );
+  }
+
   return (
     <div className="trip-screen">
       <main
@@ -39,6 +64,12 @@ export function TripScreen({ trip, tab, onTab, onBack, onChange }: Props) {
           <PeopleScreen trip={trip} onChange={onChange} />
         ) : tab === 'Plan' ? (
           <PlanScreen trip={trip} onChange={onChange} />
+        ) : tab === 'Costs' ? (
+          <CostsScreen
+            trip={trip}
+            onAdd={() => setCostForm({ costId: null })}
+            onOpen={(cost) => setCostForm({ costId: cost.id })}
+          />
         ) : (
           <ComingSoon tab={tab} />
         )}
@@ -67,14 +98,13 @@ export function TripScreen({ trip, tab, onTab, onBack, onChange }: Props) {
   );
 }
 
-type SoonTab = Exclude<Tab, 'People' | 'Plan'>;
+type SoonTab = Exclude<Tab, 'People' | 'Plan' | 'Costs'>;
 
 const SOON: Record<SoonTab, string> = {
-  Costs: 'Shared costs will show up here.',
   Balances: 'Who owes whom will show up here.',
 };
 
-/** Costs and Balances come with their own tickets; until then each tab says what it will hold. */
+/** Balances comes with its own ticket; until then the tab says what it will hold. */
 function ComingSoon({ tab }: { tab: SoonTab }) {
   return (
     <section className="empty-state" aria-label={tab}>
