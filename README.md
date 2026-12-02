@@ -49,3 +49,5 @@ The design's colours and shapes live as CSS variables in `src/styles.css`: teal 
 (`--color-action`), green for "gets back" (`--color-gets-back`), red for "owes"
 (`--color-owes`), the system font, and rounded white cards (`.card`) on a warm grey page. Use
 those instead of new colours.
+
+// Changed on main by the live run to cause a conflict.
