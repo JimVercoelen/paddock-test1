@@ -111,11 +111,11 @@ export function removeBlocker(trip: Trip, personId: string): string | null {
   const { costs, paybacks } = personUsage(trip, personId);
   if (costs > 0) {
     const n = costs === 1 ? '1 cost' : `${costs} costs`;
-    return `${person.name} can't be removed yet. ${person.name} paid or joined ${n}. Take ${person.name} off ${costs === 1 ? 'that cost' : 'those costs'} first.`;
+    return `${person.name} can’t be removed yet. ${person.name} paid or joined ${n}. Take ${person.name} off ${costs === 1 ? 'that cost' : 'those costs'} first.`;
   }
   if (paybacks > 0) {
     const n = paybacks === 1 ? 'a payback' : `${paybacks} paybacks`;
-    return `${person.name} can't be removed yet. ${person.name} is on ${n}. Undo ${paybacks === 1 ? 'it' : 'them'} on Balances first.`;
+    return `${person.name} can’t be removed yet. ${person.name} is on ${n}. Undo ${paybacks === 1 ? 'it' : 'them'} on Balances first.`;
   }
   return null;
 }

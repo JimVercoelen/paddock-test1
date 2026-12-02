@@ -142,7 +142,10 @@ export function PeopleScreen({ trip, onChange }: Props) {
               {blocked?.personId === person.id && (
                 <div className="row-alert">
                   <p className="alert" role="alert">
-                    {blocked.message}
+                    <AlertText
+                      message={blocked.message}
+                      lead={`${person.name} can’t be removed yet.`}
+                    />
                   </p>
                 </div>
               )}
@@ -150,6 +153,17 @@ export function PeopleScreen({ trip, onChange }: Props) {
           ))}
         </ul>
       )}
+    </>
+  );
+}
+
+/** The lead sentence in bold, as in the design ("Tom can’t be removed yet."). */
+function AlertText({ message, lead }: { message: string; lead: string }) {
+  if (!message.startsWith(lead)) return <>{message}</>;
+  return (
+    <>
+      <b>{lead}</b>
+      {message.slice(lead.length)}
     </>
   );
 }

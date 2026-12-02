@@ -179,7 +179,10 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'People' }));
 
     fireEvent.click(screen.getByRole('button', { name: 'Remove Noor' }));
-    expect(screen.getByRole('alert')).toHaveTextContent("Noor can't be removed yet.");
+    expect(screen.getByRole('alert')).toHaveTextContent('Noor can’t be removed yet.');
+    expect(screen.getByRole('alert').querySelector('b')).toHaveTextContent(
+      /^Noor can’t be removed yet\.$/,
+    );
     expect(peopleNames()).toEqual(['Sanne', 'Daan', 'Noor']);
 
     fireEvent.click(screen.getByRole('button', { name: 'Remove Daan' }));

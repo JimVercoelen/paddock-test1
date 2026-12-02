@@ -108,7 +108,7 @@ test('people can be added after costs exist', async ({ page }) => {
   await expect(page.getByText('4 of 8 people')).toBeVisible();
 
   await page.getByRole('button', { name: 'Remove Noor' }).click();
-  await expect(page.getByRole('alert')).toContainText("Noor can't be removed yet.");
+  await expect(page.getByRole('alert')).toContainText('Noor can’t be removed yet.');
 });
 
 test('deleting a trip asks to confirm first', async ({ page }) => {

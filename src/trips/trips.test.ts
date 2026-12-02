@@ -150,7 +150,7 @@ describe('people', () => {
     expect(result).toEqual({
       ok: false,
       error:
-        "Noor can't be removed yet. Noor paid or joined 1 cost. Take Noor off that cost first.",
+        'Noor can’t be removed yet. Noor paid or joined 1 cost. Take Noor off that cost first.',
     });
   });
 
@@ -168,7 +168,7 @@ describe('people', () => {
       paybacks: [{ id: 'b1', from: 'p2', to: 'p0', amountCents: 500, date: '2026-06-14' }],
     };
     expect(removeBlocker(trip, 'p2')).toBe(
-      "Noor can't be removed yet. Noor is on a payback. Undo it on Balances first.",
+      'Noor can’t be removed yet. Noor is on a payback. Undo it on Balances first.',
     );
     expect(removeBlocker(trip, 'p0')).toMatch(/Sanne is on a payback/);
     expect(removeBlocker(trip, 'p1')).toBeNull();
