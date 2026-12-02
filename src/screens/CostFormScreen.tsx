@@ -52,7 +52,12 @@ export function CostFormScreen({ trip, cost, onChange, onDone }: Props) {
   const errorCount = Object.keys(errors).length;
 
   function clear(field: CostField) {
-    setErrors(({ [field]: _gone, ...rest }) => rest);
+    setErrors((now) => {
+      if (!(field in now)) return now;
+      const rest = { ...now };
+      delete rest[field];
+      return rest;
+    });
   }
 
   function toggle(personId: string) {

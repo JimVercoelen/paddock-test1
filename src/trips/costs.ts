@@ -79,7 +79,8 @@ export function costErrors(trip: Trip, input: CostInput): CostErrors {
 
   if (!input.paidBy || !ids.has(input.paidBy)) errors.paidBy = 'Pick who paid';
 
-  if (!input.joinedBy.some((id) => ids.has(id))) errors.joinedBy = 'Tick at least one person who joined';
+  if (!input.joinedBy.some((id) => ids.has(id)))
+    errors.joinedBy = 'Tick at least one person who joined';
 
   if (!isDay(input.date.trim())) errors.date = 'Pick a date';
 
@@ -135,7 +136,9 @@ export function deleteCost(trip: Trip, costId: string): Trip {
 export function costsNewestFirst(costs: Cost[]): Cost[] {
   return costs
     .map((cost, index) => ({ cost, index }))
-    .sort((a, b) => (a.cost.date === b.cost.date ? b.index - a.index : a.cost.date < b.cost.date ? 1 : -1))
+    .sort((a, b) =>
+      a.cost.date === b.cost.date ? b.index - a.index : a.cost.date < b.cost.date ? 1 : -1,
+    )
     .map(({ cost }) => cost);
 }
 
