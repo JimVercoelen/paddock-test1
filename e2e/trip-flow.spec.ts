@@ -126,8 +126,9 @@ test('a weekend trip from start to "Everyone is square"', async ({ page }) => {
   await expect(page.getByText('2 payments left to settle everyone up')).toBeVisible();
 
   // 5. Mark every payment as paid.
-  while ((await payments(page).count()) > 0) {
+  for (let left = 2; left > 0; left--) {
     await payments(page).nth(0).getByRole('button', { name: 'Mark as paid' }).click();
+    await expect(payments(page)).toHaveCount(left - 1);
   }
   await expect(page.getByRole('heading', { name: 'Everyone is square' })).toBeVisible();
   await expect(page.getByText('All 2 payments are marked as paid.')).toBeVisible();
