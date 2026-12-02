@@ -84,6 +84,13 @@ export function formatDayLong(day: string): string {
   return `${WEEKDAYS[date.getUTCDay()]} ${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]}`;
 }
 
+/** "2 Dec" (when a payback was made). */
+export function formatDayMonth(day: string): string {
+  const date = toDate(day);
+  if (!date) return day;
+  return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]}`;
+}
+
 /** "Fri 12 Jun – Sun 14 Jun 2026" (the Dates card); a year on both sides when they differ. */
 export function formatDateRange(trip: Pick<Trip, 'startDate' | 'endDate'>): string {
   const start = trip.startDate ? toDate(trip.startDate) : null;

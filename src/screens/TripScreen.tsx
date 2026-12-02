@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { formatTripDates } from '../trips/trips';
 import type { Trip } from '../trips/types';
+import { BalancesScreen } from './BalancesScreen';
 import { CostFormScreen } from './CostFormScreen';
 import { CostsScreen } from './CostsScreen';
 import { PeopleScreen } from './PeopleScreen';
@@ -71,7 +72,7 @@ export function TripScreen({ trip, tab, onTab, onBack, onChange }: Props) {
             onOpen={(cost) => setCostForm({ costId: cost.id })}
           />
         ) : (
-          <ComingSoon tab={tab} />
+          <BalancesScreen trip={trip} onChange={onChange} onGoToCosts={() => onTab('Costs')} />
         )}
       </main>
 
@@ -95,20 +96,5 @@ export function TripScreen({ trip, tab, onTab, onBack, onChange }: Props) {
         </div>
       </nav>
     </div>
-  );
-}
-
-type SoonTab = Exclude<Tab, 'People' | 'Plan' | 'Costs'>;
-
-const SOON: Record<SoonTab, string> = {
-  Balances: 'Who owes whom will show up here.',
-};
-
-/** Balances comes with its own ticket; until then the tab says what it will hold. */
-function ComingSoon({ tab }: { tab: SoonTab }) {
-  return (
-    <section className="empty-state" aria-label={tab}>
-      <p className="muted">{SOON[tab]}</p>
-    </section>
   );
 }
