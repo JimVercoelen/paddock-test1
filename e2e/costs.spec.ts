@@ -80,6 +80,11 @@ test('the share each updates as people are ticked', async ({ page }) => {
   const shares = joined.locator('.amount');
   await expect(shares).toHaveText(['€3.34', '€3.33', '€3.33']);
 
+  // "Tick everyone" sits on the "Who joined" line, above the list (not on top of it).
+  const tickAll = await joined.getByRole('button', { name: 'Tick everyone' }).boundingBox();
+  const list = await joined.getByRole('list').boundingBox();
+  expect(tickAll!.y + tickAll!.height).toBeLessThanOrEqual(list!.y);
+
   await joined.getByText('Daan', { exact: true }).click();
   await expect(shares).toHaveText(['€5.00', '', '€5.00']);
 

@@ -865,9 +865,19 @@ h2 {
   position: relative;
 }
 
+/* A floated legend sits inside the fieldset's box (not in its top border), so "Tick everyone"
+   lines up with it instead of landing on the list below. */
+.joined-field > legend {
+  float: left;
+}
+
+.joined-field > .list {
+  clear: both;
+}
+
 .field-action {
   position: absolute;
-  top: -6px;
+  top: -5px;
   right: 0;
 }
 
