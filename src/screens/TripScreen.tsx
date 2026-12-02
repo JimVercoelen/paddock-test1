@@ -1,6 +1,7 @@
 import { formatTripDates } from '../trips/trips';
 import type { Trip } from '../trips/types';
 import { PeopleScreen } from './PeopleScreen';
+import { PlanScreen } from './PlanScreen';
 
 const TABS = ['Plan', 'Costs', 'Balances', 'People'] as const;
 export type Tab = (typeof TABS)[number];
@@ -36,6 +37,8 @@ export function TripScreen({ trip, tab, onTab, onBack, onChange }: Props) {
 
         {tab === 'People' ? (
           <PeopleScreen trip={trip} onChange={onChange} />
+        ) : tab === 'Plan' ? (
+          <PlanScreen trip={trip} onChange={onChange} />
         ) : (
           <ComingSoon tab={tab} />
         )}
@@ -64,14 +67,15 @@ export function TripScreen({ trip, tab, onTab, onBack, onChange }: Props) {
   );
 }
 
-const SOON: Record<Exclude<Tab, 'People'>, string> = {
-  Plan: 'Dates, places and activities will show up here.',
+type SoonTab = Exclude<Tab, 'People' | 'Plan'>;
+
+const SOON: Record<SoonTab, string> = {
   Costs: 'Shared costs will show up here.',
   Balances: 'Who owes whom will show up here.',
 };
 
-/** Plan, Costs and Balances come with their own tickets; until then each tab says what it will hold. */
-function ComingSoon({ tab }: { tab: Exclude<Tab, 'People'> }) {
+/** Costs and Balances come with their own tickets; until then each tab says what it will hold. */
+function ComingSoon({ tab }: { tab: SoonTab }) {
   return (
     <section className="empty-state" aria-label={tab}>
       <p className="muted">{SOON[tab]}</p>
