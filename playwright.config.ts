@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 5173;
+// E2E_PORT lets another copy of the repo run its checks while one dev server already holds 5173.
+const PORT = Number(process.env.E2E_PORT ?? 5173);
 const isCI = !!process.env.CI;
 
 export default defineConfig({
@@ -22,7 +23,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run dev',
+    command: `npm run dev -- --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !isCI,
     timeout: 60_000,
