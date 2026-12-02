@@ -54,7 +54,10 @@ export function BalancesScreen({ trip, onChange, onGoToCosts }: Props) {
   const marked = trip.paybacks.find((p) => p.id === justMarked) ?? null;
   const paybacks = paybacksNewestFirst(trip.paybacks);
 
-  function pay(payment: Payment) {
+  function pay(payment: Payment, clicks: number) {
+    // The second click of a double click lands on the next payment, which moved up under the
+    // pointer once the first one was marked: only the first click counts.
+    if (clicks > 1) return;
     const id = newId();
     onChange(markAsPaid(trip, payment, today(), id));
     setJustMarked(id);
@@ -109,7 +112,11 @@ export function BalancesScreen({ trip, onChange, onGoToCosts }: Props) {
                   </span>
                   <span className="amount amount-strong">{money(payment.amountCents)}</span>
                 </span>
-                <button type="button" className="button-primary small" onClick={() => pay(payment)}>
+                <button
+                  type="button"
+                  className="button-primary small"
+                  onClick={(e) => pay(payment, e.detail)}
+                >
                   Mark as paid
                 </button>
               </li>

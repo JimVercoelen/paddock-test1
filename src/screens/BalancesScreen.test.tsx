@@ -127,6 +127,16 @@ describe('Balances screen', () => {
     expect(saved().paybacks).toEqual([]);
   });
 
+  it('marks only one payment on a double click', () => {
+    openBalances({ costs: [cost('c1', 1000)] });
+    // A double click: the second click lands on the next payment, now under the pointer.
+    fireEvent.click(screen.getAllByRole('button', { name: 'Mark as paid' })[0]!, { detail: 1 });
+    fireEvent.click(screen.getAllByRole('button', { name: 'Mark as paid' })[0]!, { detail: 2 });
+
+    expect(payments()).toHaveLength(1);
+    expect(saved().paybacks).toHaveLength(1);
+  });
+
   it('is square with nobody owing when costs cancel out, and shows saved paybacks', () => {
     const payback: Payback = {
       id: 'pb1',
