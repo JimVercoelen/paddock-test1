@@ -67,7 +67,7 @@ describe('trip names', () => {
 
   it('refuses a name over 60 characters', () => {
     expect(tripNameError('x'.repeat(60))).toBeNull();
-    expect(tripNameError('x'.repeat(61))).toMatch(/under 60/);
+    expect(tripNameError('x'.repeat(61))).toMatch(/60 characters or fewer/);
   });
 
   it('renames a trip and keeps the rest', () => {

@@ -25,7 +25,8 @@ export function cleanName(name: string): string {
 export function tripNameError(name: string): string | null {
   const clean = cleanName(name);
   if (!clean) return 'Give the trip a name.';
-  if (clean.length > MAX_NAME_LENGTH) return `Keep the name under ${MAX_NAME_LENGTH} characters.`;
+  if (clean.length > MAX_NAME_LENGTH)
+    return `Keep the name to ${MAX_NAME_LENGTH} characters or fewer.`;
   return null;
 }
 
@@ -62,7 +63,8 @@ export function nextColor(people: Person[]): number {
 function personNameError(trip: Trip, name: string, exceptId?: string): string | null {
   const clean = cleanName(name);
   if (!clean) return 'Type a name first.';
-  if (clean.length > MAX_NAME_LENGTH) return `Keep the name under ${MAX_NAME_LENGTH} characters.`;
+  if (clean.length > MAX_NAME_LENGTH)
+    return `Keep the name to ${MAX_NAME_LENGTH} characters or fewer.`;
   const taken = trip.people.some(
     (p) => p.id !== exceptId && p.name.toLocaleLowerCase() === clean.toLocaleLowerCase(),
   );
