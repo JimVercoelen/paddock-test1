@@ -1,0 +1,17 @@
+node_modules
+dist
+*.local
+.env
+.env.*
+
+# Playwright
+test-results
+playwright-report
+blob-report
+playwright/.cache
+
+# Editors and OS
+.DS_Store
+.idea
+.vscode/*
+!.vscode/extensions.json
