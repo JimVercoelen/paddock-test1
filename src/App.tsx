@@ -45,7 +45,7 @@ export function App() {
         />
       )}
       {tab === 'costs' && <CostsScreen trip={trip} onChange={setTrip} />}
-      {tab === 'settle' && <SettleScreen />}
+      {tab === 'settle' && <SettleScreen trip={trip} />}
     </Frame>
   );
 }
