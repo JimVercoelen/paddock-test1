@@ -163,3 +163,17 @@ body { margin: 0; background: var(--page); }
 .sheet-text { margin: 0; color: var(--muted); }
 .sheet-actions { display: flex; flex-direction: column; gap: 8px; }
 .btn-wide { width: 100%; padding: 14px; font-size: 16px; }
+
+/* Settle up: who pays whom first, then balances (TRIP-6). Coral for "Owes", teal for "Gets back". */
+.settle-screen { display: flex; flex-direction: column; gap: 16px; }
+.pay-row, .balance-row { flex-wrap: nowrap; }
+.pay-names { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pay-sub { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.pay-amount { font-size: 18px; font-weight: 700; white-space: nowrap; }
+.settle-even { text-align: center; font-weight: 600; color: var(--teal-dark); }
+.balance { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; white-space: nowrap; }
+.balance-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.balance-amount { font-size: 18px; font-weight: 700; }
+.balance-gets { color: var(--teal-dark); }
+.balance-owes { color: var(--coral-dark); }
+.balance-even { color: var(--muted); }
