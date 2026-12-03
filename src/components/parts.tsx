@@ -85,3 +85,100 @@ export function Problem({ children }: { children: ComponentChildren }) {
 export function KeptHere() {
   return <p class="kept-here">Kept on this device only.</p>;
 }
+
+type ChipFriend = { id: string; name: string; colour: number };
+
+type NameChipsProps = {
+  id: string;
+  label: string;
+  friends: ChipFriend[];
+  /** The ids picked: one for "pick one", several for "pick several". */
+  picked: string[];
+  onToggle: (id: string) => void;
+  error?: string | null;
+  /** "Select all" / "Clear all", only for pick several. */
+  onAll?: (all: boolean) => void;
+};
+
+/** Name chips: pick one (who paid) or several (who joined). */
+export function NameChips({ id, label, friends, picked, onToggle, error, onAll }: NameChipsProps) {
+  const errorId = `${id}-error`;
+  const everyone = friends.length > 0 && friends.every((f) => picked.includes(f.id));
+  return (
+    <div class={`chips-field${error ? ' field-error' : ''}`}>
+      <div class="chips-head">
+        <span class="chips-label" id={`${id}-label`}>
+          {label}
+        </span>
+        {onAll && (
+          <Button variant="plain" onClick={() => onAll(!everyone)}>
+            {everyone ? 'Clear all' : 'Select all'}
+          </Button>
+        )}
+      </div>
+      <div
+        class="chips"
+        role="group"
+        aria-labelledby={`${id}-label`}
+        aria-describedby={error ? errorId : undefined}
+      >
+        {friends.map((f) => {
+          const on = picked.includes(f.id);
+          return (
+            <button
+              key={f.id}
+              type="button"
+              class={`chip${on ? ' chip-on' : ''}`}
+              aria-pressed={on}
+              onClick={() => onToggle(f.id)}
+            >
+              <FriendBadge name={f.name} colour={f.colour} />
+              <span>{f.name}</span>
+            </button>
+          );
+        })}
+      </div>
+      {error && (
+        <p class="field-problem" id={errorId}>
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** A panel from the bottom that asks to confirm, over a dimmed screen. */
+export function ConfirmPanel({
+  title,
+  children,
+  confirmLabel,
+  cancelLabel,
+  onConfirm,
+  onCancel,
+}: {
+  title: string;
+  children?: ComponentChildren;
+  confirmLabel: string;
+  cancelLabel: string;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  return (
+    <div class="sheet-backdrop" onClick={(e) => e.target === e.currentTarget && onCancel()}>
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+        <h2 class="sheet-title" id="sheet-title">
+          {title}
+        </h2>
+        {children}
+        <div class="sheet-actions">
+          <Button variant="remove" class="btn-wide" onClick={onConfirm} autoFocus>
+            {confirmLabel}
+          </Button>
+          <Button variant="plain" class="btn-wide" onClick={onCancel}>
+            {cancelLabel}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}

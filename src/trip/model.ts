@@ -14,7 +14,7 @@ export interface Friend {
   colour: number;
 }
 
-/** A cost on the trip. Filled in by TRIP-4; here only to protect friends who are in one. */
+/** A cost on the trip: what it was for, the amount in whole cents, who paid and who joined. */
 export interface Cost {
   id: string;
   what: string;
@@ -41,6 +41,15 @@ export const MESSAGES = {
   tooMany: `A trip has ${MIN_FRIENDS} to ${MAX_FRIENDS} friends. Remove someone before adding a new friend.`,
   tooFew: `A trip has ${MIN_FRIENDS} to ${MAX_FRIENDS} friends. Add someone before removing a friend, or rename them instead.`,
   inCost: (name: string) => `${name} is in a cost, so they can't be removed. Take them out of that cost first.`,
+} as const;
+
+/** The words shown when a cost can't be saved: one per problem, under its field. */
+export const COST_MESSAGES = {
+  whatMissing: 'Type what the cost was for.',
+  amount: 'Type an amount above € 0,00, like 12,50.',
+  payer: 'Pick who paid.',
+  nobodyJoined: 'Pick at least one person who joined.',
+  summary: "This cost can't be saved yet. Check the lines in red.",
 } as const;
 
 export function emptyTrip(): Trip {
@@ -115,4 +124,88 @@ export function startTrip(trip: Trip): Trip {
 
 export function initial(name: string): string {
   return (Array.from(name.trim())[0] ?? '?').toLocaleUpperCase();
+}
+
+/** What the cost form holds while the organiser types. */
+export interface CostDraft {
+  what: string;
+  amount: string;
+  paidBy: string | null;
+  joined: string[];
+}
+
+export type CostField = 'what' | 'amount' | 'paidBy' | 'joined';
+export type CostProblems = Partial<Record<CostField, string>>;
+
+export type CostResult = { ok: true; trip: Trip; cost: Cost } | { ok: false; problems: CostProblems };
+
+/**
+ * Reads an amount typed in euros into whole cents, or null when it isn't one.
+ * Takes "12", "12,5", "12,50", "12.50", "1.234,56", "1,234.56", "€ 12,50".
+ */
+export function parseAmount(raw: string): number | null {
+  const text = raw.replace(/[€\s]/g, '');
+  if (!text) return null;
+  let euros: string;
+  let cents = '';
+  const lastComma = text.lastIndexOf(',');
+  const lastDot = text.lastIndexOf('.');
+  const sep = Math.max(lastComma, lastDot);
+  const tail = sep >= 0 ? text.slice(sep + 1) : '';
+  // The last comma or dot is the decimal mark when one or two digits follow it.
+  if (sep >= 0 && /^\d{1,2}$/.test(tail)) {
+    euros = text.slice(0, sep);
+    cents = tail;
+  } else {
+    euros = text;
+  }
+  // What's left may only hold digits, with dots or commas between groups of three
+  // (grouped amounts don't start with 0, so "0,001" or "0.123" are refused, not read as euros).
+  if (euros === '') euros = '0';
+  if (!/^[1-9]\d{0,2}([.,]\d{3})+$|^\d+$/.test(euros)) return null;
+  const whole = Number(euros.replace(/[.,]/g, ''));
+  const value = whole * 100 + Number(cents.padEnd(2, '0') || '0');
+  return Number.isSafeInteger(value) ? value : null;
+}
+
+/** Shows cents in the form's amount field: "12,50" (no symbol, no thousands dots). */
+export function amountText(cents: number): string {
+  return `${Math.floor(cents / 100)},${(cents % 100).toString().padStart(2, '0')}`;
+}
+
+/** A new cost: everyone on the trip joined, nobody picked as payer yet. */
+export function emptyDraft(trip: Trip): CostDraft {
+  return { what: '', amount: '', paidBy: null, joined: trip.friends.map((f) => f.id) };
+}
+
+export function draftFrom(cost: Cost): CostDraft {
+  return { what: cost.what, amount: amountText(cost.amountCents), paidBy: cost.paidBy, joined: [...cost.joined] };
+}
+
+/** Checks a draft; every problem gets its own line. */
+export function checkCost(trip: Trip, draft: CostDraft): { problems: CostProblems; amountCents: number | null } {
+  const problems: CostProblems = {};
+  const ids = new Set(trip.friends.map((f) => f.id));
+  if (!cleanName(draft.what)) problems.what = COST_MESSAGES.whatMissing;
+  const amountCents = parseAmount(draft.amount);
+  if (amountCents === null || amountCents <= 0) problems.amount = COST_MESSAGES.amount;
+  if (!draft.paidBy || !ids.has(draft.paidBy)) problems.paidBy = COST_MESSAGES.payer;
+  if (!draft.joined.some((id) => ids.has(id))) problems.joined = COST_MESSAGES.nobodyJoined;
+  return { problems, amountCents };
+}
+
+/** Adds a new cost, or fixes the one with this id when it is on the trip. */
+export function saveCost(trip: Trip, draft: CostDraft, id: string = newId()): CostResult {
+  const { problems, amountCents } = checkCost(trip, draft);
+  if (Object.keys(problems).length > 0 || amountCents === null || !draft.paidBy) return { ok: false, problems };
+  // Keep who joined in the trip's own order, without doubles or friends no longer on it.
+  const joined = trip.friends.map((f) => f.id).filter((fid) => draft.joined.includes(fid));
+  const cost: Cost = { id, what: cleanName(draft.what), amountCents, paidBy: draft.paidBy, joined };
+  const exists = trip.costs.some((c) => c.id === id);
+  const costs = exists ? trip.costs.map((c) => (c.id === id ? cost : c)) : [...trip.costs, cost];
+  return { ok: true, trip: { ...trip, costs }, cost };
+}
+
+export function removeCost(trip: Trip, id: string): Trip {
+  return { ...trip, costs: trip.costs.filter((c) => c.id !== id) };
 }
