@@ -1,4 +1,4 @@
-import { BADGE_COLOURS, type Cost, type Friend, type Trip } from './model';
+import { BADGE_COLOURS, MAX_FRIENDS, type Cost, type Friend, type Trip } from './model';
 
 /** The one trip lives in this browser's own storage under this key. */
 export const STORAGE_KEY = 'trip-costs/trip/v1';
@@ -37,7 +37,9 @@ function isTrip(value: unknown): value is Trip {
     t.currency === 'EUR' &&
     typeof t.started === 'boolean' &&
     Array.isArray(t.friends) &&
+    t.friends.length <= MAX_FRIENDS &&
     t.friends.every(isFriend) &&
+    new Set(t.friends.map((f) => f.id)).size === t.friends.length &&
     Array.isArray(t.costs) &&
     t.costs.every(isCost)
   );

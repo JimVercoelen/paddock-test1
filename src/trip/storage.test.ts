@@ -28,6 +28,15 @@ describe('saving the trip in this browser (Done when 4)', () => {
     expect(loadTrip(localStorage)).toBeNull();
   });
 
+  it('starts over when the save has more than 8 friends or the same friend twice', () => {
+    const friend = (i: number) => ({ id: `f${i}`, name: `F${i}`, colour: i % 8 });
+    const nine = Array.from({ length: 9 }, (_, i) => friend(i));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...sampleTrip(), friends: nine }));
+    expect(loadTrip(localStorage)).toBeNull();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...sampleTrip(), friends: [friend(1), friend(1)] }));
+    expect(loadTrip(localStorage)).toBeNull();
+  });
+
   it('says so when the browser refuses to save', () => {
     const refusing = {
       setItem: () => {
