@@ -21,8 +21,9 @@ export interface Payment {
 
 /**
  * Each friend's balance, in the trip's friend order.
- * Every cost is split with splitEqually among those who joined it (in the trip's friend order,
- * so the leftover cents go one by one the same way the Costs screen shows them).
+ * Every cost is split with splitEqually among those who joined it, in the trip's friend order,
+ * so the leftover cents go one by one to whoever comes first in the trip, whatever order
+ * the cost lists them in.
  * A cost whose payer is no longer on the trip, or that nobody on the trip joined, is left out
  * so the balances always add up to exactly 0.
  */
