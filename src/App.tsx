@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Frame, type Tab } from './components/Frame';
 import { Problem } from './components/parts';
 import { CostsScreen } from './screens/CostsScreen';
@@ -19,8 +19,9 @@ export function App() {
   const [saveFailed, setSaveFailed] = useState(false);
   const firstRender = useRef(true);
 
-  // Every change is saved in this browser straight away.
-  useEffect(() => {
+  // Every change is saved in this browser straight away: in the same update, not after the
+  // next paint, so closing the page right after Save can't lose the change.
+  useLayoutEffect(() => {
     if (firstRender.current) {
       firstRender.current = false;
       return;
