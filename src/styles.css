@@ -1,0 +1,124 @@
+/* Look from the TRIP-2 design: teal header, warm off-white page, white cards, coral main action. */
+:root {
+  --teal: #1f7a78;
+  --teal-dark: #155e5c;
+  --teal-soft: #e3f1f0;
+  --page: #faf6f0;
+  --card: #ffffff;
+  --coral: #f2705b;
+  --coral-dark: #d9563f;
+  --red: #c62828;
+  --red-soft: #fdecea;
+  --ink: #1d2a2a;
+  --muted: #6b7575;
+  --line: #ebe5dc;
+  --radius: 14px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--page);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); }
+
+.frame {
+  max-width: 480px;
+  min-height: 100vh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--page);
+}
+@media (min-width: 600px) {
+  .frame { box-shadow: 0 0 0 1px var(--line); }
+}
+
+.header { background: var(--teal); color: #fff; padding: 20px 20px 22px; }
+.header-small { margin: 0; font-size: 13px; opacity: 0.85; letter-spacing: 0.02em; }
+.header-title { margin: 4px 0 0; font-size: 26px; font-weight: 700; overflow-wrap: anywhere; }
+
+.screen { flex: 1; padding: 16px 16px 96px; display: flex; flex-direction: column; gap: 16px; }
+.screen > div { display: flex; flex-direction: column; gap: 16px; }
+
+.tabs {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  background: var(--card);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tab {
+  flex: 1;
+  border: 0;
+  background: none;
+  padding: 16px 8px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.tab-current { color: var(--teal); font-weight: 700; box-shadow: inset 0 3px 0 var(--teal); }
+
+.card-list-label { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.cards { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.card { background: var(--card); border-radius: var(--radius); padding: 12px 14px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); }
+.card-empty { color: var(--muted); }
+
+.row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.row-name { flex: 1; font-size: 17px; overflow-wrap: anywhere; }
+.row-actions { display: flex; gap: 8px; }
+.row-edit .field { flex: 1; min-width: 140px; }
+.row-problem { flex-basis: 100%; }
+
+.badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.badge-0 { background: #1f7a78; }
+.badge-1 { background: #e07a3f; }
+.badge-2 { background: #6a5acd; }
+.badge-3 { background: #2e86c1; }
+.badge-4 { background: #b5487a; }
+.badge-5 { background: #3f8f4a; }
+.badge-6 { background: #8a6d3b; }
+.badge-7 { background: #5d6d7e; }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 14px; font-weight: 600; }
+.field input {
+  font: inherit;
+  font-size: 17px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+}
+.field input:focus { outline: 2px solid var(--teal); outline-offset: 1px; }
+.field-error input { border-color: var(--red); }
+.field-problem { margin: 0; color: var(--red); font-size: 14px; }
+
+.add-friend { display: flex; gap: 8px; align-items: flex-end; }
+.add-friend .field { flex: 1; }
+
+.btn { font: inherit; border: 0; border-radius: 10px; cursor: pointer; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-main { background: var(--coral); color: #fff; font-size: 17px; font-weight: 700; padding: 15px 20px; width: 100%; }
+.btn-main:not(:disabled):hover { background: var(--coral-dark); }
+.btn-small { background: var(--teal); color: #fff; font-size: 14px; font-weight: 600; padding: 10px 14px; }
+.btn-small:hover { background: var(--teal-dark); }
+.btn-remove { background: var(--red-soft); color: var(--red); font-size: 14px; font-weight: 600; padding: 10px 14px; }
+.btn-plain { background: none; color: var(--teal); font-size: 14px; padding: 10px 8px; }
+
+.problem { background: var(--red-soft); color: var(--red); border-radius: 10px; padding: 12px 14px; font-weight: 600; }
+.hint { margin: 0; color: var(--muted); font-size: 14px; }
+.start { display: flex; flex-direction: column; gap: 8px; }
+.placeholder { color: var(--muted); text-align: center; padding: 32px 0; margin: 0; }
+.kept-here { margin: 0; color: var(--muted); font-size: 13px; text-align: center; }
