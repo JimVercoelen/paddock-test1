@@ -37,6 +37,21 @@ describe('saving the trip in this browser (Done when 4)', () => {
     expect(loadTrip(localStorage)).toBeNull();
   });
 
+  it('keeps the costs with the trip (TRIP-4, Done when 5)', () => {
+    const trip = {
+      ...sampleTrip(),
+      costs: [{ id: 'c1', what: 'Dinner', amountCents: 6000, paidBy: 'f0', joined: ['f0'] }],
+    };
+    expect(saveTrip(trip, localStorage)).toBe(true);
+    expect(loadTrip(localStorage)).toEqual(trip);
+  });
+
+  it('starts over when a saved cost is damaged', () => {
+    const bad = { id: 'c1', what: 'Dinner', amountCents: 60.5, paidBy: 'f0', joined: ['f0'] };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...sampleTrip(), costs: [bad] }));
+    expect(loadTrip(localStorage)).toBeNull();
+  });
+
   it('says so when the browser refuses to save', () => {
     const refusing = {
       setItem: () => {
