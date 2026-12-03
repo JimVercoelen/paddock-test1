@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "services": [
+    {
+      "id": "web",
+      "name": "Trip page",
+      "command": "npm run dev -- --port 5173 --strictPort",
+      "port": 5173,
+      "env": [],
+      "depends_on": [],
+      "health": { "http": "http://localhost:5173/" }
+    }
+  ]
+}
