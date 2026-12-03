@@ -44,7 +44,7 @@ describe('reading a typed amount', () => {
     expect(parseAmount(typed)).toBe(cents);
   });
 
-  it.each(['', 'abc', '12,5,0', '-5', '1.23.4', '€'])('refuses "%s"', (typed) => {
+  it.each(['', 'abc', '12,5,0', '-5', '1.23.4', '€', '0,001', '0.123', '01.234'])('refuses "%s"', (typed) => {
     expect(parseAmount(typed)).toBeNull();
   });
 

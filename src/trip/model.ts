@@ -159,9 +159,10 @@ export function parseAmount(raw: string): number | null {
   } else {
     euros = text;
   }
-  // What's left may only hold digits, with dots or commas between groups of three.
+  // What's left may only hold digits, with dots or commas between groups of three
+  // (grouped amounts don't start with 0, so "0,001" or "0.123" are refused, not read as euros).
   if (euros === '') euros = '0';
-  if (!/^\d{1,3}([.,]\d{3})*$|^\d+$/.test(euros)) return null;
+  if (!/^[1-9]\d{0,2}([.,]\d{3})+$|^\d+$/.test(euros)) return null;
   const whole = Number(euros.replace(/[.,]/g, ''));
   const value = whole * 100 + Number(cents.padEnd(2, '0') || '0');
   return Number.isSafeInteger(value) ? value : null;
