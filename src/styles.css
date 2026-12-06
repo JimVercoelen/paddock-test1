@@ -1,0 +1,634 @@
+/* The shared look from the design (TRP-2 › Building blocks › Look). */
+:root {
+  --color-bg: #f6f4ef;
+  --color-card: #ffffff;
+  --color-ink: #1f2a2e;
+  --color-ink-soft: #5b6669;
+  --color-line: #e4e0d6;
+  --color-teal: #0f766e; /* owed, links, highlight card */
+  --color-amber: #b45309; /* owes */
+  --color-red: #b42318; /* refusals */
+  --color-on-dark: #ffffff;
+
+  --font: -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, sans-serif;
+  --text-title: 28px;
+  --text-row: 16px;
+  --text-row-big: 17px;
+  --text-small: 14px;
+
+  --radius-card: 16px;
+  --radius-button: 14px;
+  --tap: 44px; /* smallest tap target */
+  --space: 16px;
+  --page-width: 480px; /* phone-width column, centred on a computer */
+  --bottom-bar: calc(var(--tap) + 2 * var(--space));
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font);
+  font-size: var(--text-row);
+  line-height: 1.4;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Amounts line up: even-width figures. */
+.money {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Page frame */
+.frame {
+  max-width: var(--page-width);
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: var(--space);
+  padding-top: max(var(--space), env(safe-area-inset-top));
+}
+
+.frame.has-main-button {
+  padding-bottom: calc(var(--bottom-bar) + env(safe-area-inset-bottom) + var(--space));
+}
+
+.frame-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: var(--color-teal);
+  font-size: var(--text-row-big);
+  text-decoration: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.frame-title {
+  margin: 4px 0 var(--space);
+  font-size: var(--text-title);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.frame-bottom {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: var(--space);
+  padding-bottom: max(var(--space), env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--color-bg) 70%, transparent);
+}
+
+.frame-bottom-inner {
+  max-width: calc(var(--page-width) - 2 * var(--space));
+  margin: 0 auto;
+}
+
+.main-button {
+  display: block;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 12px var(--space);
+  border: 0;
+  border-radius: var(--radius-button);
+  background: var(--color-ink);
+  color: var(--color-on-dark);
+  font-family: inherit;
+  font-size: var(--text-row-big);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.main-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.main-button:focus-visible,
+.frame-back:focus-visible {
+  outline: 3px solid var(--color-teal);
+  outline-offset: 2px;
+}
+
+.card {
+  background: var(--color-card);
+  border-radius: var(--radius-card);
+  padding: var(--space);
+}
+
+/* Fields: a label, the input, and a red refusal underneath when something is wrong. */
+.field {
+  display: block;
+  margin-bottom: var(--space);
+}
+
+.field-label,
+.section-label {
+  display: block;
+  margin: 0 0 6px;
+  color: var(--color-ink-soft);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.field-input,
+.friend-input {
+  display: block;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 10px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-card);
+  color: var(--color-ink);
+  font-family: inherit;
+  font-size: var(--text-row-big);
+}
+
+.friend-input {
+  border-color: transparent;
+  background: transparent;
+  padding-left: 4px;
+}
+
+.field-input:focus-visible,
+.friend-input:focus-visible {
+  outline: 2px solid var(--color-teal);
+  outline-offset: 0;
+}
+
+.field-input[aria-invalid='true'],
+.friend-input[aria-invalid='true'] {
+  border-color: var(--color-red);
+}
+
+.field-error {
+  margin: 4px 0 0;
+  color: var(--color-red);
+  font-size: var(--text-small);
+}
+
+.field-error:empty,
+.field-error[hidden] {
+  display: none;
+}
+
+/* List card: white rounded card of rows with a round initial. */
+.list-card {
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--space);
+  background: var(--color-card);
+  border-radius: var(--radius-card);
+}
+
+.list-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 6px 0;
+}
+
+.list-row + .list-row {
+  border-top: 1px solid var(--color-line);
+}
+
+.list-row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.initial {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--color-bg);
+  color: var(--color-teal);
+  font-weight: 700;
+}
+
+.remove-friend,
+.add-friend-button,
+.link-button {
+  min-height: var(--tap);
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--color-teal);
+  font-family: inherit;
+  font-size: var(--text-row);
+  cursor: pointer;
+}
+
+.remove-friend {
+  color: var(--color-ink-soft);
+}
+
+.remove-friend:focus-visible,
+.add-friend-button:focus-visible,
+.link-button:focus-visible {
+  outline: 3px solid var(--color-teal);
+  outline-offset: 2px;
+}
+
+.cant-remove {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  color: var(--color-ink-soft);
+  font-size: var(--text-small);
+  text-align: right;
+}
+
+.cant-remove-detail {
+  font-size: 12px;
+}
+
+.add-friend {
+  margin-top: 8px;
+}
+
+.add-friend-button {
+  font-weight: 600;
+}
+
+.add-friend-limit {
+  margin: 0;
+  padding: 12px 4px;
+  color: var(--color-ink-soft);
+  font-size: var(--text-small);
+}
+
+/* Section heading with a link on the right (Costs · Friends, Who joined · Tick all). */
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.section-head .section-label {
+  margin: 0;
+}
+
+.save-warning {
+  margin: 0 0 var(--space);
+}
+
+/* Highlight card: the teal trip total. */
+.total-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: var(--space);
+  padding: 20px var(--space);
+  border-radius: var(--radius-card);
+  background: var(--color-teal);
+  color: var(--color-on-dark);
+}
+
+.total-label,
+.total-detail {
+  font-size: var(--text-small);
+  opacity: 0.85;
+}
+
+.total-amount {
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+/* Dashed card: no costs yet. */
+.empty-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 32px var(--space);
+  border: 2px dashed var(--color-line);
+  border-radius: var(--radius-card);
+  background: transparent;
+  color: var(--color-ink-soft);
+  font-family: inherit;
+  font-size: var(--text-row);
+  cursor: pointer;
+}
+
+.empty-card-action {
+  color: var(--color-teal);
+  font-weight: 600;
+  font-size: var(--text-row-big);
+}
+
+/* Costs on the overview: each row opens the cost to change. */
+.cost-row {
+  padding: 0;
+}
+
+.cost-open {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  font-size: var(--text-row);
+  text-align: left;
+  cursor: pointer;
+}
+
+.cost-what,
+.cost-detail {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cost-what {
+  font-size: var(--text-row-big);
+  font-weight: 600;
+}
+
+.cost-detail {
+  color: var(--color-ink-soft);
+  font-size: var(--text-small);
+}
+
+.cost-amount {
+  font-size: var(--text-row-big);
+  font-weight: 600;
+}
+
+/* Big euro amount field. */
+.euro-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-card);
+}
+
+.euro-sign {
+  color: var(--color-ink-soft);
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.euro-input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--tap);
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font-family: inherit;
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.euro-input:focus-visible {
+  outline: none;
+}
+
+.euro-field:focus-within {
+  outline: 2px solid var(--color-teal);
+}
+
+.euro-field:has(.euro-input[aria-invalid='true']) {
+  border-color: var(--color-red);
+}
+
+/* Pick one: name chips for "Who paid". */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.chip {
+  min-height: var(--tap);
+  padding: 0 16px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-card);
+  color: var(--color-ink);
+  font-family: inherit;
+  font-size: var(--text-row);
+  cursor: pointer;
+}
+
+.chip.is-picked {
+  border-color: var(--color-teal);
+  background: var(--color-teal);
+  color: var(--color-on-dark);
+  font-weight: 600;
+}
+
+.chips[aria-invalid='true'] .chip {
+  border-color: var(--color-red);
+}
+
+/* Tick many: "Who joined" with each share. */
+.tick-list {
+  margin-top: 4px;
+}
+
+.tick-list[aria-invalid='true'] {
+  outline: 1px solid var(--color-red);
+}
+
+.tick-row {
+  padding: 0;
+}
+
+.tick-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  cursor: pointer;
+}
+
+.tick-box {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--color-teal);
+}
+
+.share {
+  color: var(--color-ink-soft);
+}
+
+.remove-cost {
+  display: block;
+  width: 100%;
+  min-height: var(--tap);
+  margin-top: 24px;
+  border: 0;
+  background: none;
+  color: var(--color-red);
+  font-family: inherit;
+  font-size: var(--text-row);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chip:focus-visible,
+.cost-open:focus-visible,
+.empty-card:focus-visible,
+.remove-cost:focus-visible {
+  outline: 3px solid var(--color-teal);
+  outline-offset: 2px;
+}
+
+/* "See balances" on the teal total card. */
+.total-link {
+  align-self: flex-start;
+  min-height: var(--tap);
+  margin-top: 8px;
+  padding: 0 16px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-on-dark);
+  font-family: inherit;
+  font-size: var(--text-row);
+  font-weight: 600;
+  cursor: pointer;
+}
+.total-link:focus-visible {
+  outline: 3px solid var(--color-on-dark);
+  outline-offset: 2px;
+}
+
+/* Balances and settle up: the dark payments card. */
+.payments-card {
+  margin-bottom: var(--space);
+  padding: 20px var(--space) 8px;
+  border-radius: var(--radius-card);
+  background: var(--color-ink);
+  color: var(--color-on-dark);
+}
+
+.payments-label {
+  margin: 0 0 4px;
+  font-size: var(--text-small);
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+.payments-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.payment-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+}
+
+.payment-row + .payment-row {
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.payment-who {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--text-row-big);
+  font-weight: 600;
+}
+
+.payment-amount {
+  flex: none;
+  font-size: var(--text-row-big);
+  font-weight: 700;
+}
+
+/* Teal "Everyone is even" card. */
+.even-title {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.balances-label {
+  margin-top: 8px;
+}
+
+.balance-name,
+.balance-detail {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.balance-name {
+  font-size: var(--text-row-big);
+  font-weight: 600;
+}
+
+.balance-detail {
+  color: var(--color-ink-soft);
+  font-size: var(--text-small);
+}
+
+.balance-side {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  color: var(--color-ink-soft);
+}
+
+.balance-side.is-owed {
+  color: var(--color-teal);
+}
+
+.balance-side.owes {
+  color: var(--color-amber);
+}
+
+.balance-amount {
+  font-size: var(--text-row-big);
+  font-weight: 700;
+}
+
+.balance-state {
+  font-size: 12px;
+}
