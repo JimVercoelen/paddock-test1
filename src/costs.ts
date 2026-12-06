@@ -68,7 +68,7 @@ export interface CostErrors {
   joinedBy?: string;
 }
 
-/** Who joined, in the trip's friend order: the first of them gets any leftover cent. */
+/** Who joined, in the trip's friend order: leftover cents go one each to the first of them. */
 export function inFriendOrder(trip: Pick<Trip, 'friends'>, ids: readonly string[]): string[] {
   const picked = new Set(ids);
   return trip.friends.map((f) => f.id).filter((id) => picked.has(id));

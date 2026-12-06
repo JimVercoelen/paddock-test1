@@ -12,7 +12,7 @@ export interface Cost {
   amountCents: number;
   /** Friend id of who paid. */
   paidBy: string;
-  /** Friend ids of who joined, in order: the first gets any leftover cent. */
+  /** Friend ids of who joined, in order: leftover cents go one each to the first. */
   joinedBy: string[];
 }
 

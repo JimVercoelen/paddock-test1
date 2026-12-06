@@ -7,9 +7,10 @@ export interface Share {
 
 /**
  * Splits a cost among who joined, in the order given. Every share is the
- * cost divided evenly, rounded down; the leftover cents all go to the first
- * listed, so the shares always add up to the exact cost.
- * 1000 among 3 → 334, 333, 333.
+ * cost divided evenly, rounded down; the leftover cents are handed out one
+ * each to the first listed, so the shares always add up to the exact cost and
+ * nobody pays more than one cent more than anyone else.
+ * 1000 among 3 → 334, 333, 333. 11 among 3 → 4, 4, 3.
  */
 export function splitCost(amountCents: number, joinedBy: readonly string[]): Share[] {
   if (!Number.isSafeInteger(amountCents) || amountCents <= 0) {
@@ -26,6 +27,6 @@ export function splitCost(amountCents: number, joinedBy: readonly string[]): Sha
   const leftover = amountCents - each * joinedBy.length;
   return joinedBy.map((friendId, i) => ({
     friendId,
-    cents: i === 0 ? each + leftover : each,
+    cents: i < leftover ? each + 1 : each,
   }));
 }

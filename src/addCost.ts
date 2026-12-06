@@ -155,7 +155,7 @@ export function renderAddCost(options: AddCostOptions): HTMLElement {
     renderShares();
   }
 
-  /** Each ticked person's share of what is typed; the first ticked gets the extra cent. */
+  /** Each ticked person's share of what is typed; leftover cents go one each to the first ticked. */
   function renderShares(): void {
     const amount = parseEuro(draft.amount);
     const joined = inFriendOrder(trip, draft.joinedBy);
