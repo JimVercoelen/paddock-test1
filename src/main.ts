@@ -1,5 +1,4 @@
-// The page's starting point: loads the shared look, reads the trip saved on this
-// device, shows the right screen and asks the browser to keep the saved data.
+// Starts the Trips page: opens the trip saved on this device, or "Start a trip" when there is none.
 import './styles.css';
 import { renderAddCost } from './addCost';
 import { putCost, removeCost } from './costs';
