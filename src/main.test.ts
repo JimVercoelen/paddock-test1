@@ -103,6 +103,55 @@ describe('opening the page', () => {
     expect(app.querySelector('.empty-card-action')?.textContent).toBe('Add your first cost');
   });
 
+  it('balances follow every cost and friend change', async () => {
+    saveTrip({
+      ...trip,
+      costs: [{ id: 'c1', what: 'Fuel', amountCents: 4200, paidBy: 'f2', joinedBy: ['f1'] }],
+    });
+    const app = await openPage();
+    const title = () => app.querySelector('h1')?.textContent;
+    const payments = () =>
+      [...app.querySelectorAll('.payment-row')].map(
+        (r) => `${r.querySelector('.payment-who')?.textContent} ${r.querySelector('.payment-amount')?.textContent}`,
+      );
+    const people = () => [...app.querySelectorAll('.balance-name')].map((e) => e.textContent);
+    const seeBalances = () => app.querySelector<HTMLButtonElement>('.total-link')?.click();
+    const back = () => app.querySelector<HTMLButtonElement>('.frame-back')?.click();
+
+    seeBalances();
+    expect(title()).toBe('Balances');
+    expect(payments()).toEqual(['Sam pays Lou €42.00']);
+    back();
+    expect(title()).toBe('Weekend in the hills');
+
+    // Change the cost: the payment follows.
+    app.querySelector<HTMLButtonElement>('.cost-open')?.click();
+    type(app.querySelector<HTMLInputElement>('input[name="cost-amount"]')!, '30');
+    app.querySelector<HTMLButtonElement>('.main-button')?.click();
+    seeBalances();
+    expect(payments()).toEqual(['Sam pays Lou €30.00']);
+    back();
+
+    // Add a friend: they show up, even.
+    app.querySelector<HTMLButtonElement>('.link-button')?.click();
+    app.querySelector<HTMLButtonElement>('.add-friend-button')?.click();
+    const inputs = app.querySelectorAll<HTMLInputElement>('.friend-input');
+    type(inputs[inputs.length - 1], 'Kit');
+    app.querySelector<HTMLButtonElement>('.main-button')?.click();
+    expect(title()).toBe('Weekend in the hills');
+    seeBalances();
+    expect(people()).toEqual(['Sam', 'Lou', 'Ada', 'Kit']);
+    expect(app.querySelectorAll('.balance-side')[3].textContent).toBe('€0.00even');
+    back();
+
+    // Remove the cost: everyone is even.
+    app.querySelector<HTMLButtonElement>('.cost-open')?.click();
+    app.querySelector<HTMLButtonElement>('.remove-cost')?.click();
+    seeBalances();
+    expect(app.querySelector('.even-title')?.textContent).toBe('Everyone is even');
+    expect(payments()).toEqual([]);
+  });
+
   it('going back from Add a cost keeps nothing', async () => {
     saveTrip(trip);
     const app = await openPage();

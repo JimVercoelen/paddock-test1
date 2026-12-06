@@ -20,10 +20,11 @@ function screen(t: Trip = trip, saved = true) {
   const onAddCost = vi.fn();
   const onOpenCost = vi.fn();
   const onFriends = vi.fn();
-  const root = renderOverview({ trip: t, saved, onAddCost, onOpenCost, onFriends });
+  const onBalances = vi.fn();
+  const root = renderOverview({ trip: t, saved, onAddCost, onOpenCost, onFriends, onBalances });
   document.body.replaceChildren(root);
   const text = (sel: string) => [...root.querySelectorAll(sel)].map((e) => e.textContent);
-  return { root, onAddCost, onOpenCost, onFriends, text };
+  return { root, onAddCost, onOpenCost, onFriends, onBalances, text };
 }
 
 describe('Trip overview', () => {
@@ -61,6 +62,15 @@ describe('Trip overview', () => {
     expect(s.onAddCost).toHaveBeenCalledOnce();
     s.root.querySelector<HTMLButtonElement>('.link-button')?.click();
     expect(s.onFriends).toHaveBeenCalledOnce();
+  });
+
+  it('"See balances" on the teal total card opens the balances', () => {
+    const s = screen();
+    const link = s.root.querySelector<HTMLButtonElement>('.total-card .total-link')!;
+    expect(link.textContent).toBe('See balances');
+    link.click();
+    expect(s.onBalances).toHaveBeenCalledOnce();
+    expect(s.onAddCost).not.toHaveBeenCalled();
   });
 
   it('with no costs, shows €0.00 and the dashed "Add your first cost" card', () => {
