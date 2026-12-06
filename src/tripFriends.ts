@@ -149,7 +149,7 @@ export function renderTripFriends(options: TripFriendsOptions): HTMLElement {
   }
 
   function showErrors(): void {
-    const errors = triedToSave ? checkDraft(draft) : { rows: [] as (string | undefined)[] };
+    const errors = triedToSave ? checkDraft(draft, trip) :{ rows: [] as (string | undefined)[] };
     setError(nameError, nameInput, 'name' in errors ? errors.name : undefined);
     setError(friendsError, null, 'friends' in errors ? errors.friends : undefined);
     const inputs = list.querySelectorAll<HTMLInputElement>('.friend-input');
@@ -166,7 +166,7 @@ export function renderTripFriends(options: TripFriendsOptions): HTMLElement {
       label: trip ? 'Save' : 'Save trip',
       onClick: () => {
         triedToSave = true;
-        const result = checkDraft(draft);
+        const result = checkDraft(draft, trip);
         showErrors();
         if (result.hasErrors) {
           root.querySelector<HTMLInputElement>('[aria-invalid="true"]')?.focus();

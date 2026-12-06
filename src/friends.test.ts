@@ -58,6 +58,17 @@ describe('checking a trip before it is saved', () => {
     expect(result.rows).toEqual(['Two friends have this name', undefined, 'Two friends have this name', undefined]);
   });
 
+  it('refuses a blank name for a saved friend a cost involves, but lets a free friend go blank', () => {
+    const blanked: TripDraft = {
+      name: trip.name,
+      friends: [{ id: 'f1', name: '  ' }, { id: 'f2', name: 'Lou' }, { id: 'f3', name: 'Ada' }, { id: 'f4', name: '' }],
+    };
+    const result = checkDraft(blanked, trip);
+    expect(result.rows[0]).toBe('This friend is in a cost: give them a name');
+    expect(result.rows[3]).toBeUndefined();
+    expect(result.hasErrors).toBe(true);
+  });
+
   it('treats "Mary  Ann" and "mary ann" as the same name', () => {
     expect(sameNameKey('Mary  Ann')).toBe(sameNameKey(' mary ann'));
   });

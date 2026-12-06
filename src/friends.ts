@@ -11,6 +11,7 @@ export const MESSAGES = {
   tooFew: `A trip needs at least ${MIN_FRIENDS} friends`,
   tooMany: `${MAX_FRIENDS} friends is the most for a trip`,
   sameName: 'Two friends have this name',
+  blankInCost: 'This friend is in a cost: give them a name',
 } as const;
 
 /** What the person typed on the Trip and friends screen. */
@@ -38,8 +39,15 @@ function filledRows(draft: TripDraft): number[] {
   return draft.friends.flatMap((f, i) => (f.name.trim() ? [i] : []));
 }
 
-/** Every refusal for the draft; `hasErrors` tells whether it can be saved. */
-export function checkDraft(draft: TripDraft): DraftErrors & { hasErrors: boolean } {
+/**
+ * Every refusal for the draft; `hasErrors` tells whether it can be saved.
+ * `trip` is the saved trip being changed: a friend a cost involves can't be
+ * left blank (a blank row would drop them).
+ */
+export function checkDraft(
+  draft: TripDraft,
+  trip: Pick<Trip, 'costs'> | null = null,
+): DraftErrors & { hasErrors: boolean } {
   const errors: DraftErrors = { rows: draft.friends.map(() => undefined) };
   if (!draft.name.trim()) errors.name = MESSAGES.noName;
 
@@ -55,6 +63,9 @@ export function checkDraft(draft: TripDraft): DraftErrors & { hasErrors: boolean
   for (const rows of seen.values()) {
     if (rows.length > 1) for (const i of rows) errors.rows[i] = MESSAGES.sameName;
   }
+  draft.friends.forEach((f, i) => {
+    if (f.id && !f.name.trim() && costsInvolving(trip, f.id) > 0) errors.rows[i] = MESSAGES.blankInCost;
+  });
 
   const hasErrors = Boolean(errors.name || errors.friends || errors.rows.some(Boolean));
   return { ...errors, hasErrors };
