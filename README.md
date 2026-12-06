@@ -16,3 +16,5 @@ A small page in plain TypeScript built with Vite. The trip is saved in the brows
 
 Every change that lands on `main` is tested, built and published to GitHub Pages by `.github/workflows/publish.yml`.
 Every pull request and branch push runs the tests (`.github/workflows/test.yml`).
+
+// Changed on main by the live run to cause a conflict.
