@@ -512,3 +512,120 @@ body {
   outline: 3px solid var(--color-teal);
   outline-offset: 2px;
 }
+
+/* "See balances" on the teal total card. */
+.total-link {
+  align-self: flex-start;
+  min-height: var(--tap);
+  margin-top: 8px;
+  padding: 0 16px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-on-dark);
+  font-family: inherit;
+  font-size: var(--text-row);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Balances and settle up: the dark payments card. */
+.payments-card {
+  margin-bottom: var(--space);
+  padding: 20px var(--space) 8px;
+  border-radius: var(--radius-card);
+  background: var(--color-ink);
+  color: var(--color-on-dark);
+}
+
+.payments-label {
+  margin: 0 0 4px;
+  font-size: var(--text-small);
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+.payments-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.payment-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+}
+
+.payment-row + .payment-row {
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.payment-who {
+  font-size: var(--text-row-big);
+  font-weight: 600;
+}
+
+.payment-amount {
+  font-size: var(--text-row-big);
+  font-weight: 700;
+}
+
+/* Teal "Everyone is even" card. */
+.even-title {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.balances-label {
+  margin-top: 8px;
+}
+
+.balance-name,
+.balance-detail {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.balance-name {
+  font-size: var(--text-row-big);
+  font-weight: 600;
+}
+
+.balance-detail {
+  color: var(--color-ink-soft);
+  font-size: var(--text-small);
+}
+
+.balance-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  color: var(--color-ink-soft);
+}
+
+.balance-side.is-owed {
+  color: var(--color-teal);
+}
+
+.balance-side.owes {
+  color: var(--color-amber);
+}
+
+.balance-amount {
+  font-size: var(--text-row-big);
+  font-weight: 700;
+}
+
+.balance-state {
+  font-size: 12px;
+}
+
+.total-link:focus-visible {
+  outline: 3px solid var(--color-on-dark);
+  outline-offset: 2px;
+}
