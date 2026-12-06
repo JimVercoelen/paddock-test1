@@ -125,6 +125,12 @@ describe('Add a cost screen', () => {
       expect(s.shares()).toEqual(['', '€0.03', '€0.02']);
     });
 
+    it('hands 2 leftover cents out one each: €0.11 among 3 is €0.04, €0.04, €0.03 (ONE-5)', () => {
+      const s = screen();
+      type(s.amount(), '0.11');
+      expect(s.shares()).toEqual(['€0.04', '€0.04', '€0.03']);
+    });
+
     it('updates the shares as people are ticked and the amount changes', () => {
       const s = screen();
       type(s.amount(), '9');

@@ -21,9 +21,20 @@ describe('splitCost', () => {
     ]);
   });
 
-  it('gives all leftover cents to the first listed', () => {
-    expect(cents(11, ['f1', 'f2', 'f3'])).toEqual([5, 3, 3]);
-    expect(cents(1007, ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'])).toEqual([132, 125, 125, 125, 125, 125, 125, 125]);
+  it('hands leftover cents out one each to the first listed (ONE-5)', () => {
+    expect(cents(11, ['f1', 'f2', 'f3'])).toEqual([4, 4, 3]);
+    expect(cents(1007, ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'])).toEqual([126, 126, 126, 126, 126, 126, 126, 125]);
+    expect(cents(1006, ['a', 'b', 'c', 'd', 'e', 'f', 'g'])).toEqual([144, 144, 144, 144, 144, 143, 143]);
+  });
+
+  it('never lets anyone pay more than one cent more than anyone else (ONE-5)', () => {
+    const people = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+    for (let n = 1; n <= 8; n++) {
+      for (const amount of [1, 7, 11, 99, 100, 1000, 1001, 1006, 1007, 33333, 123457]) {
+        const shares = cents(amount, people.slice(0, n));
+        expect(Math.max(...shares) - Math.min(...shares)).toBeLessThanOrEqual(1);
+      }
+    }
   });
 
   it('splits evenly when it divides', () => {
@@ -35,13 +46,13 @@ describe('splitCost', () => {
   });
 
   it('handles fewer cents than people', () => {
-    expect(cents(2, ['f1', 'f2', 'f3'])).toEqual([2, 0, 0]);
+    expect(cents(2, ['f1', 'f2', 'f3'])).toEqual([1, 1, 0]);
   });
 
   it('always adds up to the exact cost, for 1 to 8 people', () => {
     const people = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
     for (let n = 1; n <= 8; n++) {
-      for (const amount of [1, 7, 99, 100, 1000, 1001, 33333, 123457]) {
+      for (const amount of [1, 7, 11, 99, 100, 1000, 1001, 1006, 1007, 33333, 123457]) {
         expect(total(amount, people.slice(0, n))).toBe(amount);
       }
     }
