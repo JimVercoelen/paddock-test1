@@ -4,14 +4,20 @@ import { isTrip, type Trip } from './trip';
 // The version in the key lets a later shape change move old trips over on purpose.
 export const STORAGE_KEY = 'trips.trip.v1';
 
+// Reading window.localStorage itself throws (SecurityError) when the browser blocks
+// storage, so it is only looked up inside the try blocks below, never as a default.
+function deviceStorage(): Storage {
+  return window.localStorage;
+}
+
 /**
  * The saved trip, or null when there is none or it can't be read
  * (broken JSON, wrong shape, storage blocked): the page then starts fresh.
  */
-export function loadTrip(storage: Storage = window.localStorage): Trip | null {
+export function loadTrip(storage?: Storage): Trip | null {
   let raw: string | null;
   try {
-    raw = storage.getItem(STORAGE_KEY);
+    raw = (storage ?? deviceStorage()).getItem(STORAGE_KEY);
   } catch {
     return null;
   }
@@ -25,9 +31,9 @@ export function loadTrip(storage: Storage = window.localStorage): Trip | null {
 }
 
 /** Saves the trip; false when the browser refuses (full or blocked storage). */
-export function saveTrip(trip: Trip, storage: Storage = window.localStorage): boolean {
+export function saveTrip(trip: Trip, storage?: Storage): boolean {
   try {
-    storage.setItem(STORAGE_KEY, JSON.stringify(trip));
+    (storage ?? deviceStorage()).setItem(STORAGE_KEY, JSON.stringify(trip));
     return true;
   } catch {
     return false;
@@ -35,9 +41,9 @@ export function saveTrip(trip: Trip, storage: Storage = window.localStorage): bo
 }
 
 /** Forgets the saved trip on this device. */
-export function clearTrip(storage: Storage = window.localStorage): void {
+export function clearTrip(storage?: Storage): void {
   try {
-    storage.removeItem(STORAGE_KEY);
+    (storage ?? deviceStorage()).removeItem(STORAGE_KEY);
   } catch {
     // Nothing to clear when storage is blocked.
   }

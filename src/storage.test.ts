@@ -76,6 +76,20 @@ describe('saving and loading the trip', () => {
     expect(loadTrip(blockedStorage())).toBeNull();
   });
 
+  it('starts fresh instead of crashing when the browser refuses access to storage at all', () => {
+    // Safari with storage blocked throws as soon as window.localStorage is read.
+    const spy = vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
+      throw new DOMException('blocked', 'SecurityError');
+    });
+    try {
+      expect(loadTrip()).toBeNull();
+      expect(saveTrip(trip)).toBe(false);
+      expect(() => clearTrip()).not.toThrow();
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
   it('says so when the browser refuses to save', () => {
     expect(saveTrip(trip, blockedStorage())).toBe(false);
   });
