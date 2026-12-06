@@ -1,6 +1,6 @@
 // The Trip overview, the home screen (design TRP-2): the trip total on a teal
 // card, then every cost with its amount, the payer's initial and how many
-// joined. Tapping a cost opens it to change. With no costs, a dashed
+// joined, and "See balances". Tapping a cost opens it to change. With no costs, a dashed
 // "Add your first cost" card.
 import { tripTotal } from './costs';
 import { el, initial } from './dom';
@@ -15,6 +15,7 @@ export interface OverviewOptions {
   onAddCost: () => void;
   onOpenCost: (cost: Cost) => void;
   onFriends: () => void;
+  onBalances: () => void;
 }
 
 function joinedLabel(n: number): string {
@@ -22,7 +23,7 @@ function joinedLabel(n: number): string {
 }
 
 export function renderOverview(options: OverviewOptions): HTMLElement {
-  const { trip, saved, onAddCost, onOpenCost, onFriends } = options;
+  const { trip, saved, onAddCost, onOpenCost, onFriends, onBalances } = options;
   const names = new Map(trip.friends.map((f) => [f.id, f.name]));
   const content: Node[] = [];
 
@@ -36,6 +37,10 @@ export function renderOverview(options: OverviewOptions): HTMLElement {
     el('span', 'total-amount money', formatEuro(tripTotal(trip))),
     el('span', 'total-detail', `${trip.friends.length} friends · ${trip.costs.length === 1 ? '1 cost' : `${trip.costs.length} costs`}`),
   );
+  const balances = el('button', 'total-link', 'See balances');
+  balances.type = 'button';
+  balances.addEventListener('click', onBalances);
+  total.append(balances);
   content.push(total);
 
   const head = el('div', 'section-head');
