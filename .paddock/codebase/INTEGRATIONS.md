@@ -4,21 +4,20 @@
 
 ## APIs and outside services
 
-None. The repo has no code that calls an outside service.
+None. The page calls no outside service.
 
 ## Data storage, auth, monitoring
 
-None.
+Browser `localStorage` only; no auth, no monitoring.
 
 ## CI/CD and hosting
 
-No CI (no `.github/workflows/`) and no hosting configuration.
+- `.github/workflows/test.yml`: type check, tests and build on every pull request and branch push.
+- `.github/workflows/publish.yml`: on every push to `main`, tests, builds and publishes to GitHub Pages (Pages source must be "GitHub Actions"; the repo is public).
 
 ## Environment configuration
 
 No env vars and no `.env` files.
-
-When the first integration lands: list each service, its client package and the env var names its keys use (names only, never values).
 
 ---
 

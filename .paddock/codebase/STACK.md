@@ -4,17 +4,18 @@
 
 ## Languages
 
-No source code yet. The repo holds only an empty `README.md`.
+TypeScript (strict), plain DOM, no screen framework. CSS in `src/styles.css`.
 
 ## Runtime and package manager
 
-None chosen. There is no manifest (`package.json`, `pyproject.toml`, `go.mod` or similar) and no lockfile.
+- Node 24 (`.nvmrc`), npm with `package-lock.json`.
+- Vite 8 (dev server and build), Vitest 5 with jsdom (tests), TypeScript 5 (type check only).
 
 ## How to run, build and deploy
 
-Nothing to run, build or deploy yet.
-
-When the first code lands: add the manifest at the repo root, pin the runtime version (e.g. `.nvmrc`), commit the lockfile, and update this file.
+- `npm run dev`: local page at http://localhost:5173/.
+- `npm run build`: `tsc --noEmit`, then `vite build` into `dist/` with base `/paddock-test1/`.
+- Deploy: `.github/workflows/publish.yml` publishes `dist/` to GitHub Pages on every push to `main`.
 
 ---
 

@@ -6,20 +6,25 @@
 
 ```
 paddock-test1/
-├── .paddock/codebase/   # This code map
-└── README.md            # Empty
+├── .github/workflows/   # test.yml (every change), publish.yml (main → GitHub Pages)
+├── .paddock/            # code map, run.json + RUNNING.md (how to run the page)
+├── index.html           # page shell, loads src/main.ts
+├── src/
+│   ├── main.ts          # entry: loads the trip, renders the frame, asks to keep data
+│   ├── frame.ts         # page frame: title, back link, bottom main button
+│   ├── styles.css       # the shared look (CSS variables) and frame styles
+│   ├── money.ts         # formatEuro(cents) → "€80.20"
+│   ├── trip.ts          # Trip / Friend / Cost types and isTrip()
+│   ├── storage.ts       # load / save / clear the trip, askToKeepData()
+│   └── *.test.ts        # tests next to the code they cover
+├── vite.config.ts       # build base and test settings
+└── tsconfig.json
 ```
 
 ## Where to Add New Code
 
-No folders exist yet. Put source code in a top-level folder that matches the chosen stack (e.g. `src/`), and tests next to it or in `tests/`; then update this file.
-
-## Special Directories
-
-**`.paddock/codebase/`:**
-- Purpose: the code map Paddock reads
-- Generated: Yes (by Paddock's scan)
-- Committed: Yes
+- A screen: its own `src/<screen>.ts` that renders into `renderFrame()`; tests next to it.
+- The sums (split, balances, settle up): `src/` modules without DOM, tests next to them.
 
 ---
 
