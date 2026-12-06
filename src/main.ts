@@ -1,3 +1,5 @@
+// The page's starting point: loads the shared look, reads the trip saved on this
+// device, shows it in the page frame and asks the browser to keep the saved data.
 import './styles.css';
 import { renderFrame } from './frame';
 import { askToKeepData, loadTrip } from './storage';
