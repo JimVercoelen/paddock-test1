@@ -15,10 +15,13 @@ function show(screen: HTMLElement): void {
   window.scrollTo(0, 0);
 }
 
+// Whether the last save worked: going back keeps the warning until a save does.
+let lastSaved = true;
+
 /** Every change is saved straight away, then the Trip overview shows it. */
 function keep(trip: Trip): void {
-  const saved = saveTrip(trip);
-  showHome(trip, saved);
+  lastSaved = saveTrip(trip);
+  showHome(trip);
 }
 
 function showTripFriends(trip: Trip | null): void {
@@ -26,7 +29,7 @@ function showTripFriends(trip: Trip | null): void {
     renderTripFriends({
       trip,
       onSave: keep,
-      onBack: trip ? () => showHome(trip, true) : undefined,
+      onBack: trip ? () => showHome(trip) : undefined,
     }),
   );
 }
@@ -38,16 +41,16 @@ function showAddCost(trip: Trip, cost?: Cost): void {
       cost,
       onSave: (changed) => keep(putCost(trip, changed)),
       onRemove: (costId) => keep(removeCost(trip, costId)),
-      onBack: () => showHome(trip, true),
+      onBack: () => showHome(trip),
     }),
   );
 }
 
-function showHome(trip: Trip, saved: boolean): void {
+function showHome(trip: Trip): void {
   show(
     renderOverview({
       trip,
-      saved,
+      saved: lastSaved,
       onAddCost: () => showAddCost(trip),
       onOpenCost: (cost) => showAddCost(trip, cost),
       onFriends: () => showTripFriends(trip),
@@ -57,7 +60,7 @@ function showHome(trip: Trip, saved: boolean): void {
 
 if (app) {
   const trip = loadTrip();
-  if (trip) showHome(trip, true);
+  if (trip) showHome(trip);
   else showTripFriends(null);
 }
 

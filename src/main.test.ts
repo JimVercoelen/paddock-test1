@@ -126,4 +126,27 @@ describe('opening the page', () => {
       "This browser didn't let the trip be saved on this device.",
     );
   });
+
+  it('keeps the save warning after going back, until a save works again', async () => {
+    saveTrip(trip);
+    const app = await openPage();
+    const warning = () => app.querySelector('.save-warning')?.textContent;
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError');
+    });
+    app.querySelector<HTMLButtonElement>('.main-button')?.click();
+    type(app.querySelector<HTMLInputElement>('input[name="cost-what"]')!, 'Groceries');
+    type(app.querySelector<HTMLInputElement>('input[name="cost-amount"]')!, '10');
+    app.querySelector<HTMLButtonElement>('.main-button')?.click();
+    expect(warning()).toBe("This browser didn't let the trip be saved on this device.");
+
+    app.querySelector<HTMLButtonElement>('.cost-open')?.click();
+    app.querySelector<HTMLButtonElement>('.frame-back')?.click();
+    expect(warning()).toBe("This browser didn't let the trip be saved on this device.");
+
+    setItem.mockRestore();
+    app.querySelector<HTMLButtonElement>('.cost-open')?.click();
+    app.querySelector<HTMLButtonElement>('.main-button')?.click();
+    expect(warning()).toBeUndefined();
+  });
 });
