@@ -66,6 +66,53 @@ describe('opening the page', () => {
     expect(names).toEqual(['Sam', 'Lou', 'Ada']);
   });
 
+  it('adds, changes and removes a cost, saved straight away and still there after reopening', async () => {
+    saveTrip(trip);
+    let app = await openPage();
+    const title = () => app.querySelector('h1')?.textContent;
+    const costs = () => [...app.querySelectorAll('.cost-what')].map((e) => e.textContent);
+    const total = () => app.querySelector('.total-amount')?.textContent;
+
+    expect(app.querySelector('.empty-card-action')?.textContent).toBe('Add your first cost');
+    app.querySelector<HTMLButtonElement>('.main-button')?.click();
+    expect(title()).toBe('Add a cost');
+    type(app.querySelector<HTMLInputElement>('input[name="cost-what"]')!, 'Groceries');
+    type(app.querySelector<HTMLInputElement>('input[name="cost-amount"]')!, '10');
+    app.querySelector<HTMLButtonElement>('.main-button')?.click();
+    expect(title()).toBe('Weekend in the hills');
+    expect(costs()).toEqual(['Groceries']);
+    expect(total()).toBe('€10.00');
+
+    app = await openPage();
+    expect(costs()).toEqual(['Groceries']);
+    app.querySelector<HTMLButtonElement>('.cost-open')?.click();
+    expect(title()).toBe('Change a cost');
+    type(app.querySelector<HTMLInputElement>('input[name="cost-amount"]')!, '24.50');
+    app.querySelector<HTMLButtonElement>('.main-button')?.click();
+    expect(total()).toBe('€24.50');
+
+    app = await openPage();
+    expect(total()).toBe('€24.50');
+    app.querySelector<HTMLButtonElement>('.cost-open')?.click();
+    app.querySelector<HTMLButtonElement>('.remove-cost')?.click();
+    expect(title()).toBe('Weekend in the hills');
+    expect(costs()).toEqual([]);
+
+    app = await openPage();
+    expect(total()).toBe('€0.00');
+    expect(app.querySelector('.empty-card-action')?.textContent).toBe('Add your first cost');
+  });
+
+  it('going back from Add a cost keeps nothing', async () => {
+    saveTrip(trip);
+    const app = await openPage();
+    app.querySelector<HTMLButtonElement>('.main-button')?.click();
+    type(app.querySelector<HTMLInputElement>('input[name="cost-amount"]')!, '10');
+    app.querySelector<HTMLButtonElement>('.frame-back')?.click();
+    expect(app.querySelector('h1')?.textContent).toBe('Weekend in the hills');
+    expect(app.querySelector('.empty-card')).not.toBeNull();
+  });
+
   it('says so when the browser refuses to save the trip', async () => {
     let app = await openPage();
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
@@ -78,5 +125,28 @@ describe('opening the page', () => {
     expect(app.querySelector('.field-error')?.textContent).toBe(
       "This browser didn't let the trip be saved on this device.",
     );
+  });
+
+  it('keeps the save warning after going back, until a save works again', async () => {
+    saveTrip(trip);
+    const app = await openPage();
+    const warning = () => app.querySelector('.save-warning')?.textContent;
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError');
+    });
+    app.querySelector<HTMLButtonElement>('.main-button')?.click();
+    type(app.querySelector<HTMLInputElement>('input[name="cost-what"]')!, 'Groceries');
+    type(app.querySelector<HTMLInputElement>('input[name="cost-amount"]')!, '10');
+    app.querySelector<HTMLButtonElement>('.main-button')?.click();
+    expect(warning()).toBe("This browser didn't let the trip be saved on this device.");
+
+    app.querySelector<HTMLButtonElement>('.cost-open')?.click();
+    app.querySelector<HTMLButtonElement>('.frame-back')?.click();
+    expect(warning()).toBe("This browser didn't let the trip be saved on this device.");
+
+    setItem.mockRestore();
+    app.querySelector<HTMLButtonElement>('.cost-open')?.click();
+    app.querySelector<HTMLButtonElement>('.main-button')?.click();
+    expect(warning()).toBeUndefined();
   });
 });

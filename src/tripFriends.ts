@@ -2,6 +2,7 @@
 // and, later, changes its name and friends. Refusals show in red under the
 // fields once Save is tapped; a friend in any cost can't be removed, and says
 // so up front.
+import { el, initial } from './dom';
 import { renderFrame } from './frame';
 import {
   MAX_FRIENDS,
@@ -21,21 +22,6 @@ export interface TripFriendsOptions {
   onSave: (trip: Trip) => void;
   /** Shows "← Trip" when set (changing an existing trip). */
   onBack?: () => void;
-}
-
-function el<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  className?: string,
-  text?: string,
-): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
-
-function initial(name: string): string {
-  return name.trim().charAt(0).toLocaleUpperCase();
 }
 
 function costsLabel(n: number): string {
