@@ -1,6 +1,7 @@
 // Starts the Trips page: opens the trip saved on this device, or "Start a trip" when there is none.
 import './styles.css';
 import { renderAddCost } from './addCost';
+import { renderBalances } from './balancesScreen';
 import { putCost, removeCost } from './costs';
 import { renderOverview } from './overview';
 import { askToKeepData, loadTrip, saveTrip } from './storage';
@@ -45,6 +46,10 @@ function showAddCost(trip: Trip, cost?: Cost): void {
   );
 }
 
+function showBalances(trip: Trip): void {
+  show(renderBalances({ trip, onBack: () => showHome(trip) }));
+}
+
 function showHome(trip: Trip): void {
   show(
     renderOverview({
@@ -53,6 +58,7 @@ function showHome(trip: Trip): void {
       onAddCost: () => showAddCost(trip),
       onOpenCost: (cost) => showAddCost(trip, cost),
       onFriends: () => showTripFriends(trip),
+      onBalances: () => showBalances(trip),
     }),
   );
 }
