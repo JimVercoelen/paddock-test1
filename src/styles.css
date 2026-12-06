@@ -1,0 +1,130 @@
+/* The shared look from the design (TRP-2 › Building blocks › Look). */
+:root {
+  --color-bg: #f6f4ef;
+  --color-card: #ffffff;
+  --color-ink: #1f2a2e;
+  --color-ink-soft: #5b6669;
+  --color-line: #e4e0d6;
+  --color-teal: #0f766e; /* owed, links, highlight card */
+  --color-amber: #b45309; /* owes */
+  --color-red: #b42318; /* refusals */
+  --color-on-dark: #ffffff;
+
+  --font: -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, sans-serif;
+  --text-title: 28px;
+  --text-row: 16px;
+  --text-row-big: 17px;
+  --text-small: 14px;
+
+  --radius-card: 16px;
+  --radius-button: 14px;
+  --tap: 44px; /* smallest tap target */
+  --space: 16px;
+  --page-width: 480px; /* phone-width column, centred on a computer */
+  --bottom-bar: calc(var(--tap) + 2 * var(--space));
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font);
+  font-size: var(--text-row);
+  line-height: 1.4;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Amounts line up: even-width figures. */
+.money {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Page frame */
+.frame {
+  max-width: var(--page-width);
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: var(--space);
+  padding-top: max(var(--space), env(safe-area-inset-top));
+}
+
+.frame.has-main-button {
+  padding-bottom: calc(var(--bottom-bar) + env(safe-area-inset-bottom) + var(--space));
+}
+
+.frame-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: var(--color-teal);
+  font-size: var(--text-row-big);
+  text-decoration: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.frame-title {
+  margin: 4px 0 var(--space);
+  font-size: var(--text-title);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.frame-bottom {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: var(--space);
+  padding-bottom: max(var(--space), env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--color-bg) 70%, transparent);
+}
+
+.frame-bottom-inner {
+  max-width: calc(var(--page-width) - 2 * var(--space));
+  margin: 0 auto;
+}
+
+.main-button {
+  display: block;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 12px var(--space);
+  border: 0;
+  border-radius: var(--radius-button);
+  background: var(--color-ink);
+  color: var(--color-on-dark);
+  font-family: inherit;
+  font-size: var(--text-row-big);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.main-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.main-button:focus-visible,
+.frame-back:focus-visible {
+  outline: 3px solid var(--color-teal);
+  outline-offset: 2px;
+}
+
+.card {
+  background: var(--color-card);
+  border-radius: var(--radius-card);
+  padding: var(--space);
+}
