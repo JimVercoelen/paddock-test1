@@ -128,3 +128,151 @@ body {
   border-radius: var(--radius-card);
   padding: var(--space);
 }
+
+/* Fields: a label, the input, and a red refusal underneath when something is wrong. */
+.field {
+  display: block;
+  margin-bottom: var(--space);
+}
+
+.field-label,
+.section-label {
+  display: block;
+  margin: 0 0 6px;
+  color: var(--color-ink-soft);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.field-input,
+.friend-input {
+  display: block;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 10px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-card);
+  color: var(--color-ink);
+  font-family: inherit;
+  font-size: var(--text-row-big);
+}
+
+.friend-input {
+  border-color: transparent;
+  background: transparent;
+  padding-left: 4px;
+}
+
+.field-input:focus-visible,
+.friend-input:focus-visible {
+  outline: 2px solid var(--color-teal);
+  outline-offset: 0;
+}
+
+.field-input[aria-invalid='true'],
+.friend-input[aria-invalid='true'] {
+  border-color: var(--color-red);
+}
+
+.field-error {
+  margin: 4px 0 0;
+  color: var(--color-red);
+  font-size: var(--text-small);
+}
+
+.field-error:empty,
+.field-error[hidden] {
+  display: none;
+}
+
+/* List card: white rounded card of rows with a round initial. */
+.list-card {
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--space);
+  background: var(--color-card);
+  border-radius: var(--radius-card);
+}
+
+.list-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 6px 0;
+}
+
+.list-row + .list-row {
+  border-top: 1px solid var(--color-line);
+}
+
+.list-row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.initial {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--color-bg);
+  color: var(--color-teal);
+  font-weight: 700;
+}
+
+.remove-friend,
+.add-friend-button,
+.link-button {
+  min-height: var(--tap);
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--color-teal);
+  font-family: inherit;
+  font-size: var(--text-row);
+  cursor: pointer;
+}
+
+.remove-friend {
+  color: var(--color-ink-soft);
+}
+
+.remove-friend:focus-visible,
+.add-friend-button:focus-visible,
+.link-button:focus-visible {
+  outline: 3px solid var(--color-teal);
+  outline-offset: 2px;
+}
+
+.cant-remove {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  color: var(--color-ink-soft);
+  font-size: var(--text-small);
+  text-align: right;
+}
+
+.cant-remove-detail {
+  font-size: 12px;
+}
+
+.add-friend {
+  margin-top: 8px;
+}
+
+.add-friend-button {
+  font-weight: 600;
+}
+
+.add-friend-limit {
+  margin: 0;
+  padding: 12px 4px;
+  color: var(--color-ink-soft);
+  font-size: var(--text-small);
+}
