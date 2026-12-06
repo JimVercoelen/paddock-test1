@@ -528,6 +528,10 @@ body {
   font-weight: 600;
   cursor: pointer;
 }
+.total-link:focus-visible {
+  outline: 3px solid var(--color-on-dark);
+  outline-offset: 2px;
+}
 
 /* Balances and settle up: the dark payments card. */
 .payments-card {
@@ -564,11 +568,14 @@ body {
 }
 
 .payment-who {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: var(--text-row-big);
   font-weight: 600;
 }
 
 .payment-amount {
+  flex: none;
   font-size: var(--text-row-big);
   font-weight: 700;
 }
@@ -602,6 +609,7 @@ body {
 }
 
 .balance-side {
+  flex: none;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -623,9 +631,4 @@ body {
 
 .balance-state {
   font-size: 12px;
-}
-
-.total-link:focus-visible {
-  outline: 3px solid var(--color-on-dark);
-  outline-offset: 2px;
 }
