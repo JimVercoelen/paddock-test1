@@ -223,3 +223,97 @@ export function costsNewestFirst(trip) {
 export function tripTotal(trip) {
   return (trip?.costs || []).reduce((sum, c) => sum + (Number.isSafeInteger(c.cents) ? c.cents : 0), 0);
 }
+
+// ---- Balances and settle up ----
+
+const validCents = (c) => Number.isSafeInteger(c?.cents) && c.cents > 0;
+
+/**
+ * Splits a cost equally among its joiners, in whole cents.
+ * Cents that don't divide go one each to the first joiners, so the shares always add up to the cost.
+ * Returns [{ id, cents }] in the joiners' order.
+ */
+export function splitCost(cents, joined) {
+  const n = joined.length;
+  if (!n) return [];
+  const base = Math.floor(cents / n);
+  const left = cents - base * n;
+  return joined.map((id, i) => ({ id, cents: base + (i < left ? 1 : 0) }));
+}
+
+/**
+ * Per person, in the trip's order: what they paid, their share, and balance = paid - share
+ * (above zero: gets back; below zero: owes). All balances add up to zero.
+ * A cost whose payer or joiners are no longer on the trip only counts the people still on it;
+ * one with no payer or nobody left joining is left out, so the sum stays zero.
+ */
+export function balances(trip) {
+  const people = trip?.people || [];
+  const rows = new Map(people.map((p) => [p.id, { id: p.id, name: p.name, paid: 0, share: 0, balance: 0 }]));
+  for (const c of trip?.costs || []) {
+    if (!validCents(c) || !rows.has(c.paidBy)) continue;
+    const joined = (c.joined || []).filter((id, i, all) => rows.has(id) && all.indexOf(id) === i);
+    if (!joined.length) continue;
+    rows.get(c.paidBy).paid += c.cents;
+    for (const s of splitCost(c.cents, joined)) rows.get(s.id).share += s.cents;
+  }
+  for (const r of rows.values()) r.balance = r.paid - r.share;
+  return [...rows.values()];
+}
+
+/**
+ * The fewest payments that bring everyone to zero.
+ * Splits the people who owe or get back into as many groups as possible that square up
+ * within themselves (n people in g groups need n - g payments, the least possible),
+ * then inside each group the biggest ower pays the biggest getter until it's settled.
+ * rows: [{ id, balance }] (from balances()). Returns [{ from, to, cents }].
+ */
+export function settleUp(rows) {
+  const open = rows.filter((r) => r.balance !== 0);
+  const n = open.length;
+  if (!n) return [];
+  const full = (1 << n) - 1;
+  const sum = new Array(full + 1).fill(0);
+  for (let m = 1; m <= full; m += 1) {
+    const low = m & -m;
+    sum[m] = sum[m ^ low] + open[31 - Math.clz32(low)].balance;
+  }
+  // most[m]: the most groups a set that squares up can be split into; pick[m]: its first group.
+  const most = new Array(full + 1).fill(-1);
+  const pick = new Array(full + 1).fill(0);
+  most[0] = 0;
+  for (let m = 1; m <= full; m += 1) {
+    if (sum[m] !== 0) continue;
+    const low = m & -m;
+    const rest = m ^ low;
+    // Every group holding the lowest person: s runs over the subsets of the rest.
+    for (let s = rest; ; s = (s - 1) & rest) {
+      const group = s | low;
+      if (sum[group] === 0 && most[m ^ group] >= 0 && most[m ^ group] + 1 > most[m]) {
+        most[m] = most[m ^ group] + 1;
+        pick[m] = group;
+      }
+      if (s === 0) break;
+    }
+  }
+  if (most[full] < 0) throw new Error('Balances do not add up to zero.');
+
+  const payments = [];
+  for (let m = full; m; m ^= pick[m]) {
+    const group = open.filter((_, i) => pick[m] & (1 << i)).map((r) => ({ id: r.id, left: r.balance }));
+    for (;;) {
+      const owers = group.filter((g) => g.left < 0);
+      if (!owers.length) break;
+      // Biggest first; on a tie the one earlier in the trip goes first.
+      const ower = owers.reduce((a, b) => (b.left < a.left ? b : a));
+      const getter = group.filter((g) => g.left > 0).reduce((a, b) => (b.left > a.left ? b : a));
+      const cents = Math.min(-ower.left, getter.left);
+      payments.push({ from: ower.id, to: getter.id, cents });
+      ower.left += cents;
+      getter.left -= cents;
+    }
+  }
+  // Show them in the trip's order of who pays.
+  const order = new Map(rows.map((r, i) => [r.id, i]));
+  return payments.sort((a, b) => order.get(a.from) - order.get(b.from) || order.get(a.to) - order.get(b.to));
+}

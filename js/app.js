@@ -1,11 +1,11 @@
-// The Trips page: draws the screens (trip setup, costs, the cost form) and saves the trip in the browser.
+// The Trips page: draws the screens (trip setup, costs, the cost form, balances) and saves the trip in the browser.
 // Screens. All text goes in through textContent, never as HTML.
 import {
   STORAGE_KEY, MAX_PEOPLE, MIN_PEOPLE, MESSAGES,
   newId, validateDraft, lockedPeople, applyDraft,
   loadTrip, saveTrip, clearTrip,
   validateCost, addCost, updateCost, removeCost, costsNewestFirst, tripTotal,
-  formatAmount, amountInput,
+  formatAmount, amountInput, balances, settleUp,
 } from './trip.js';
 
 const storage = window.localStorage;
@@ -447,12 +447,46 @@ function renderCosts() {
   return [total, list, h('div', { class: 'actions' }, add)];
 }
 
+// ---- Balances and settle up ----
+// Worked out from the costs each time; never stored.
+function renderBalances() {
+  const rows = balances(state.trip);
+  const payments = settleUp(rows);
+  const names = new Map(rows.map((r) => [r.id, r.name]));
+
+  const card = payments.length
+    ? h('div', { class: 'green-card' },
+      h('div', { class: 'label' }, 'Settle up'),
+      h('ul', { class: 'payments', 'aria-label': 'Payments that settle the trip' }, payments.map((p) => h('li', {},
+        h('span', {}, `${names.get(p.from)} pays ${names.get(p.to)}`),
+        h('span', { class: 'amount' }, formatAmount(p.cents))))),
+      h('div', { class: 'label' }, payments.length === 1 ? '1 payment settles the trip' : `${payments.length} payments settle the trip`))
+    : h('div', { class: 'green-card' },
+      h('div', { class: 'total' }, 'All square'),
+      h('div', { class: 'label' }, 'Nobody owes anything.'));
+
+  const list = h('ul', { class: 'list-card', 'aria-label': 'Balance per person' }, rows.map((r) => {
+    let kind = 'square';
+    let text = 'square';
+    if (r.balance > 0) { kind = 'gets'; text = `gets back ${formatAmount(r.balance)}`; }
+    if (r.balance < 0) { kind = 'owes'; text = `owes ${formatAmount(-r.balance)}`; }
+    return h('li', { class: 'list-row' },
+      h('span', { class: 'initial', 'aria-hidden': 'true' }, r.name.slice(0, 1).toLocaleUpperCase()),
+      h('span', { class: 'lines' },
+        h('span', { class: 'line1' }, r.name),
+        h('span', { class: 'line2 amount' }, `paid ${formatAmount(r.paid)} · share ${formatAmount(r.share)}`)),
+      h('span', { class: `amount balance ${kind}` }, text));
+  }));
+
+  return [card, list];
+}
+
 // ---- The frame of a saved trip ----
 function renderFrame() {
   const { trip, tab } = state;
   const panel = tab === 'costs'
     ? h('section', { id: 'panel-costs', class: 'panel', role: 'tabpanel', 'aria-labelledby': 'tab-costs' }, renderCosts())
-    : h('section', { id: 'panel-balances', role: 'tabpanel', 'aria-labelledby': 'tab-balances' });
+    : h('section', { id: 'panel-balances', class: 'panel', role: 'tabpanel', 'aria-labelledby': 'tab-balances' }, renderBalances());
 
   const tabButton = (id, label) => h('button', {
     class: 'tab',
