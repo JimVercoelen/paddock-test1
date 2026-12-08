@@ -122,7 +122,7 @@ test('reopening after the last cost was removed shows an empty, square trip', ()
   let trip = startTrip(s);
   trip = submit(s, trip, { what: 'Cabin', amount: '90', paidBy: 'p0', joined: ['p0', 'p1', 'p2', 'p3'] });
   trip = removeCost(trip, 'c1');
-  saveTrip(s, trip);
+  assert.equal(saveTrip(s, trip), true);
   const reopened = loadTrip(s);
   assert.equal(reopened.costs.length, 0);
   assert.deepEqual(settleUp(balances(reopened)), []);
