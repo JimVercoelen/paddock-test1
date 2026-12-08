@@ -272,6 +272,8 @@ export function settleUp(rows) {
   const open = rows.filter((r) => r.balance !== 0);
   const n = open.length;
   if (!n) return [];
+  // Trying every grouping grows as 3^n: fine for a trip (8 people at most), not for big lists.
+  if (n > 2 * MAX_PEOPLE) throw new Error('Too many people to settle up.');
   const full = (1 << n) - 1;
   const sum = new Array(full + 1).fill(0);
   for (let m = 1; m <= full; m += 1) {

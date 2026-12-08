@@ -305,7 +305,7 @@ test('balances cope with no trip, no costs and broken costs', () => {
 // Requirement 5: all square
 test('an already square trip has no payments', () => {
   assert.deepEqual(settleUp(balances(tripOf(3, []))), []);
-  const square = tripOf(2 + 1, [cost(300, 'p0', ['p0']), cost(300, 'p1', ['p1']), cost(300, 'p2', ['p2'])]);
+  const square = tripOf(3, [cost(300, 'p0', ['p0']), cost(300, 'p1', ['p1']), cost(300, 'p2', ['p2'])]);
   assert.deepEqual(settleUp(balances(square)), []);
   const evened = tripOf(3, [cost(600, 'p0', ['p0', 'p1', 'p2']), cost(600, 'p1', ['p0', 'p1', 'p2']), cost(600, 'p2', ['p0', 'p1', 'p2'])]);
   assert.deepEqual(settleUp(balances(evened)), []);
@@ -354,4 +354,9 @@ test('settle up with 8 people settles everyone, every payment above zero', () =>
 
 test('settle up refuses balances that do not add up to zero', () => {
   assert.throws(() => settleUp([{ id: 'a', balance: 5 }, { id: 'b', balance: -3 }]), /zero/);
+});
+
+test('settle up refuses a list far bigger than a trip', () => {
+  const rows = Array.from({ length: 17 }, (_, i) => ({ id: `p${i}`, balance: i < 16 ? 1 : -16 }));
+  assert.throws(() => settleUp(rows), /Too many/);
 });
