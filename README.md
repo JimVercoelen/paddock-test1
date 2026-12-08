@@ -9,4 +9,6 @@ It runs entirely in the browser; the trip is saved in that browser's own storage
 
 Run it locally: see `.paddock/RUNNING.md`.
 
+Live at https://jimvercoelen.github.io/paddock-test1/: every push to `main` runs `npm test` and, when it passes, publishes `index.html`, `css/` and `js/` to GitHub Pages (`.github/workflows/pages.yml`).
+
 // Changed on main by the live run to cause a conflict.
