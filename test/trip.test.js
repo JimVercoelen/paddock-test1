@@ -139,3 +139,99 @@ test('a browser that refuses storage does not crash', () => {
   assert.equal(saveTrip(broken, goodTrip()), false);
   assert.doesNotThrow(() => clearTrip(broken));
 });
+
+// ---- TRP-4: costs ----
+import {
+  COST_MESSAGES, parseAmount, formatAmount, amountInput, validateCost,
+  addCost, updateCost, removeCost, costsNewestFirst, tripTotal,
+} from '../js/trip.js';
+
+const draft = (o = {}) => ({ what: 'Dinner', amount: '12,50', paidBy: 'p0', joined: ['p0', 'p1'], ...o });
+
+// Requirement 2: "12,50" and "12.50" both mean €12.50
+test('reads amounts as typed on a phone', () => {
+  for (const t of ['12,50', '12.50', '12.5', '€ 12.50', ' 12,50 ']) assert.deepEqual(parseAmount(t), { cents: 1250 }, t);
+  assert.deepEqual(parseAmount('12'), { cents: 1200 });
+  assert.deepEqual(parseAmount('.5'), { cents: 50 });
+});
+
+test('refuses amounts it cannot read', () => {
+  for (const t of ['12,505', '1.234,50', 'abc', '1,2,3', '.', '€']) assert.equal(parseAmount(t).error, t === '€' ? 'empty' : 'unreadable', t);
+  assert.equal(parseAmount('').error, 'empty');
+  assert.equal(parseAmount(null).error, 'empty');
+});
+
+test('refuses zero or less', () => {
+  for (const t of ['0', '0.00', '-5']) assert.equal(parseAmount(t).error, 'notPositive', t);
+});
+
+test('formats and re-reads amounts', () => {
+  assert.equal(formatAmount(1250), '€12.50');
+  assert.equal(formatAmount(5), '€0.05');
+  assert.equal(formatAmount(123456), '€1,234.56');
+  assert.equal(amountInput(1250), '12.50');
+  assert.equal(amountInput(5), '0.05');
+  assert.deepEqual(parseAmount(amountInput(1999)), { cents: 1999 });
+});
+
+// Requirement 1, 3: the form's rules
+test('accepts a good cost, joined in the trip order', () => {
+  const r = validateCost(draft({ what: '  Dinner ', joined: ['p1', 'p0'] }), goodTrip());
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.cost, { what: 'Dinner', cents: 1250, paidBy: 'p0', joined: ['p0', 'p1'] });
+});
+
+test('refuses each missing field with the design message', () => {
+  const t = goodTrip();
+  assert.equal(validateCost(draft({ what: ' ' }), t).errors.what, COST_MESSAGES.noWhat);
+  assert.equal(validateCost(draft({ amount: '' }), t).errors.amount, COST_MESSAGES.noAmount);
+  assert.equal(validateCost(draft({ amount: '0' }), t).errors.amount, COST_MESSAGES.noAmount);
+  assert.equal(validateCost(draft({ amount: '12,505' }), t).errors.amount, COST_MESSAGES.badAmount);
+  assert.equal(validateCost(draft({ paidBy: '' }), t).errors.paidBy, COST_MESSAGES.noPayer);
+  assert.equal(validateCost(draft({ paidBy: 'nobody' }), t).errors.paidBy, COST_MESSAGES.noPayer);
+  assert.equal(validateCost(draft({ joined: [] }), t).errors.joined, COST_MESSAGES.noJoined);
+  assert.equal(validateCost(draft({ joined: ['gone'] }), t).errors.joined, COST_MESSAGES.noJoined);
+});
+
+test('reports every refusal at once', () => {
+  const r = validateCost({ what: '', amount: '', paidBy: '', joined: [] }, goodTrip());
+  assert.deepEqual(Object.keys(r.errors).sort(), ['amount', 'joined', 'paidBy', 'what']);
+});
+
+// Requirements 4, 5, 6: list, change, remove
+test('adds, changes and removes costs without touching the old trip', () => {
+  const t0 = goodTrip();
+  const c = validateCost(draft(), t0).cost;
+  const t1 = addCost(t0, c, 'c1');
+  const t2 = addCost(t1, { ...c, what: 'Fuel', cents: 3000 }, 'c2');
+  assert.equal(t0.costs.length, 0);
+  assert.deepEqual(costsNewestFirst(t2).map((x) => x.id), ['c2', 'c1']);
+  assert.equal(tripTotal(t2), 4250);
+
+  const t3 = updateCost(t2, 'c1', { ...c, cents: 2000 });
+  assert.deepEqual(t3.costs.map((x) => x.id), ['c1', 'c2']);
+  assert.equal(tripTotal(t3), 5000);
+  assert.equal(t2.costs[0].cents, 1250);
+
+  const t4 = removeCost(t3, 'c1');
+  assert.deepEqual(t4.costs.map((x) => x.id), ['c2']);
+  assert.equal(removeCost(t4, 'c1').costs.length, 1);
+});
+
+test('changing a cost removed elsewhere throws', () => {
+  assert.throws(() => updateCost(goodTrip(), 'nope', {}), /gone/);
+});
+
+test('total and list cope with no trip or no costs', () => {
+  assert.equal(tripTotal(goodTrip()), 0);
+  assert.equal(tripTotal(null), 0);
+  assert.deepEqual(costsNewestFirst(null), []);
+});
+
+// Requirement 6: saved straight away
+test('a trip with costs reads back the same', () => {
+  const s = memory();
+  const t = addCost(goodTrip(), validateCost(draft(), goodTrip()).cost, 'c1');
+  saveTrip(s, t);
+  assert.deepEqual(loadTrip(s), t);
+});
