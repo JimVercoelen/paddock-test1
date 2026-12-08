@@ -496,8 +496,20 @@ window.addEventListener('storage', (e) => {
     if (hadTrip || state.view !== 'setup') openSetup();
   } else if (state.view === 'cost') {
     // The cost being changed was removed elsewhere: back to the list. Otherwise keep typing.
-    if (state.cost.id && !state.trip.costs.some((c) => c.id === state.cost.id)) openFrame('costs');
-    else render();
+    if (state.cost.id && !state.trip.costs.some((c) => c.id === state.cost.id)) {
+      openFrame('costs');
+    } else {
+      // Re-render without losing the field being typed in.
+      const focused = document.activeElement;
+      const { id } = focused || {};
+      const caret = focused?.selectionStart;
+      render();
+      const again = id && document.getElementById(id);
+      if (again) {
+        again.focus();
+        if (caret != null) again.setSelectionRange?.(caret, caret);
+      }
+    }
   } else if (state.view === 'frame' || !hadTrip) {
     openFrame();
   }
