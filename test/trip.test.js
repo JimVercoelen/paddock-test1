@@ -235,3 +235,128 @@ test('a trip with costs reads back the same', () => {
   saveTrip(s, t);
   assert.deepEqual(loadTrip(s), t);
 });
+
+// ---- TRP-5: balances and settle up ----
+import { splitCost, balances, settleUp } from '../js/trip.js';
+
+const sum = (xs) => xs.reduce((a, b) => a + b, 0);
+const cost = (cents, paidBy, joined) => ({ id: `c${cents}${paidBy}`, what: 'x', cents, paidBy, joined });
+const tripOf = (n, costs) => ({
+  version: 1, name: 'T', people: Array.from({ length: n }, (_, i) => ({ id: `p${i}`, name: `P${i}` })), costs,
+});
+// Applies the payments to the balances: everyone must end at zero.
+const settled = (rows, payments) => {
+  const left = new Map(rows.map((r) => [r.id, r.balance]));
+  for (const p of payments) {
+    left.set(p.from, left.get(p.from) + p.cents);
+    left.set(p.to, left.get(p.to) - p.cents);
+  }
+  return [...left.values()].every((v) => v === 0);
+};
+
+// Requirement 2: shares add up to the cost, leftover cents to the first joiners
+test('split gives leftover cents one each to the first joiners', () => {
+  assert.deepEqual(splitCost(1000, ['a', 'b', 'c']), [
+    { id: 'a', cents: 334 }, { id: 'b', cents: 333 }, { id: 'c', cents: 333 },
+  ]);
+  assert.deepEqual(splitCost(2, ['a', 'b', 'c']).map((s) => s.cents), [1, 1, 0]);
+  assert.deepEqual(splitCost(5, ['a']).map((s) => s.cents), [5]);
+  assert.deepEqual(splitCost(5, []), []);
+});
+
+test('shares always add up to the cost', () => {
+  for (const cents of [1, 2, 7, 100, 1001, 999999]) {
+    for (let n = 1; n <= 8; n += 1) {
+      const shares = splitCost(cents, Array.from({ length: n }, (_, i) => `p${i}`));
+      assert.equal(sum(shares.map((s) => s.cents)), cents);
+    }
+  }
+});
+
+// Requirements 1, 3: paid, share, balance
+test('balances show paid, share and what is owed or got back', () => {
+  const rows = balances(tripOf(3, [cost(3000, 'p0', ['p0', 'p1', 'p2']), cost(1000, 'p1', ['p1', 'p2'])]));
+  assert.deepEqual(rows.map((r) => [r.paid, r.share, r.balance]), [
+    [3000, 1000, 2000], [1000, 1500, -500], [0, 1500, -1500],
+  ]);
+});
+
+test('a person who joined nothing owes nothing', () => {
+  const rows = balances(tripOf(4, [cost(900, 'p0', ['p0', 'p1', 'p2'])]));
+  assert.deepEqual(rows[3], { id: 'p3', name: 'P3', paid: 0, share: 0, balance: 0 });
+  assert.equal(sum(rows.map((r) => r.balance)), 0);
+});
+
+test('balances add up to zero with uneven cents', () => {
+  const rows = balances(tripOf(5, [cost(1001, 'p0', ['p0', 'p1', 'p2']), cost(7, 'p3', ['p1', 'p2', 'p3', 'p4']), cost(1, 'p4', ['p0', 'p4'])]));
+  assert.equal(sum(rows.map((r) => r.balance)), 0);
+});
+
+test('balances cope with no trip, no costs and broken costs', () => {
+  assert.deepEqual(balances(null), []);
+  assert.ok(balances(tripOf(3, [])).every((r) => r.balance === 0));
+  const rows = balances(tripOf(3, [
+    cost(500, 'gone', ['p0', 'p1']), cost(500, 'p0', ['gone']), cost(0, 'p0', ['p0']),
+    { id: 'x', paidBy: 'p0', cents: 'lots', joined: ['p0'] }, cost(600, 'p0', ['p0', 'p0', 'p1']),
+  ]));
+  assert.deepEqual(rows.map((r) => r.balance), [300, -300, 0]);
+});
+
+// Requirement 5: all square
+test('an already square trip has no payments', () => {
+  assert.deepEqual(settleUp(balances(tripOf(3, []))), []);
+  const square = tripOf(3, [cost(300, 'p0', ['p0']), cost(300, 'p1', ['p1']), cost(300, 'p2', ['p2'])]);
+  assert.deepEqual(settleUp(balances(square)), []);
+  const evened = tripOf(3, [cost(600, 'p0', ['p0', 'p1', 'p2']), cost(600, 'p1', ['p0', 'p1', 'p2']), cost(600, 'p2', ['p0', 'p1', 'p2'])]);
+  assert.deepEqual(settleUp(balances(evened)), []);
+});
+
+// Requirement 4: the fewest payments
+test('settle up pays the one who gets back', () => {
+  const rows = balances(tripOf(3, [cost(3000, 'p0', ['p0', 'p1', 'p2'])]));
+  assert.deepEqual(settleUp(rows), [{ from: 'p1', to: 'p0', cents: 1000 }, { from: 'p2', to: 'p0', cents: 1000 }]);
+});
+
+test('settle up uses the fewest payments: two groups that square up apart', () => {
+  // +5 -5 and +7 -7 : two payments, not three or more.
+  const rows = [
+    { id: 'a', balance: 5 }, { id: 'b', balance: 7 }, { id: 'c', balance: -5 }, { id: 'd', balance: -7 },
+  ];
+  const pays = settleUp(rows);
+  assert.equal(pays.length, 2);
+  assert.ok(settled(rows, pays));
+});
+
+test('settle up beats the biggest-with-biggest shortcut', () => {
+  // Three groups square up apart: {10,-10}, {6,-3,-3}, {4,-4}: 7 people - 3 groups = 4 payments.
+  const rows = [
+    { id: 'a', balance: 10 }, { id: 'b', balance: -10 }, { id: 'c', balance: 6 }, { id: 'd', balance: -3 },
+    { id: 'e', balance: -3 }, { id: 'f', balance: 4 }, { id: 'g', balance: -4 },
+  ];
+  const pays = settleUp(rows);
+  assert.equal(pays.length, 7 - 3);
+  assert.ok(settled(rows, pays));
+});
+
+test('settle up with 8 people settles everyone, every payment above zero', () => {
+  const t = tripOf(8, [
+    cost(10001, 'p0', ['p0', 'p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7']),
+    cost(2503, 'p3', ['p1', 'p3', 'p5', 'p7']),
+    cost(799, 'p6', ['p0', 'p2', 'p6']),
+    cost(4000, 'p7', ['p4', 'p5', 'p6', 'p7']),
+  ]);
+  const rows = balances(t);
+  const pays = settleUp(rows);
+  assert.ok(settled(rows, pays));
+  assert.ok(pays.every((p) => p.cents > 0 && p.from !== p.to));
+  assert.ok(pays.length <= 7);
+});
+
+test('settle up refuses balances that do not add up to zero', () => {
+  assert.throws(() => settleUp([{ id: 'a', balance: 5 }, { id: 'b', balance: -3 }]), /zero/);
+});
+
+test('settle up refuses a list far bigger than a trip', () => {
+  const rows = Array.from({ length: 17 }, (_, i) => ({ id: `p${i}`, balance: i < 16 ? 1 : -16 }));
+  assert.throws(() => settleUp(rows), /Too many/);
+});
