@@ -9,6 +9,7 @@ export const MESSAGES = {
   tooFew: 'Add at least 3 people.',
   duplicate: (name) => `Two people are called ${name}. Change one name.`,
   max: '8 people is the most.',
+  locked: 'People who paid for or joined a cost stay on the trip.',
 };
 
 let counter = 0;
@@ -21,19 +22,24 @@ const clean = (s) => String(s ?? '').trim().replace(/\s+/g, ' ');
 
 /**
  * Checks a draft trip from Trip setup.
- * draft: { name, people: [{ id, name }] }. Blank people rows are ignored.
- * Returns { ok, errors: { name?, people?, duplicateIds? }, trip? }.
+ * draft: { name, people: [{ id, name }] }. Blank people rows are ignored,
+ * except a person in `locked` (used in a cost): their name can't be emptied.
+ * Returns { ok, errors: { name?, people?, refusedIds? }, trip? }.
+ * refusedIds: the people rows to mark as refused.
  */
-export function validateDraft(draft) {
+export function validateDraft(draft, locked = new Set()) {
   const errors = {};
   const name = clean(draft.name);
   if (!name) errors.name = MESSAGES.noName;
 
-  const people = (draft.people || [])
-    .map((p) => ({ id: p.id, name: clean(p.name) }))
-    .filter((p) => p.name);
+  const all = (draft.people || []).map((p) => ({ id: p.id, name: clean(p.name) }));
+  const blankLocked = all.filter((p) => !p.name && locked.has(p.id)).map((p) => p.id);
+  const people = all.filter((p) => p.name);
 
-  if (people.length < MIN_PEOPLE) {
+  if (blankLocked.length) {
+    errors.people = MESSAGES.locked;
+    errors.refusedIds = blankLocked;
+  } else if (people.length < MIN_PEOPLE) {
     errors.people = MESSAGES.tooFew;
   } else if (people.length > MAX_PEOPLE) {
     errors.people = MESSAGES.max;
@@ -43,7 +49,7 @@ export function validateDraft(draft) {
       const key = p.name.toLocaleLowerCase();
       if (seen.has(key)) {
         errors.people = MESSAGES.duplicate(seen.get(key).name);
-        errors.duplicateIds = [seen.get(key).id, p.id];
+        errors.refusedIds = [seen.get(key).id, p.id];
         break;
       }
       seen.set(key, p);
@@ -78,7 +84,7 @@ export function applyDraft(existing, checked) {
     version: 1,
     name: checked.name,
     people: checked.people.map((p) => ({ id: p.id, name: p.name })),
-    costs: existing?.costs ? existing.costs.map((c) => ({ ...c, joined: [...c.joined] })) : [],
+    costs: existing?.costs ? existing.costs.map((c) => ({ ...c, joined: [...(c.joined || [])] })) : [],
   };
 }
 

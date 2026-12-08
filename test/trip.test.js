@@ -48,7 +48,22 @@ test('refuses the same name twice, ignoring case', () => {
   const r = validateDraft({ name: 'T', people: people('Sam', 'Alex', 'sam') });
   assert.equal(r.ok, false);
   assert.equal(r.errors.people, 'Two people are called Sam. Change one name.');
-  assert.deepEqual(r.errors.duplicateIds, ['p0', 'p2']);
+  assert.deepEqual(r.errors.refusedIds, ['p0', 'p2']);
+});
+
+test('refuses emptying the name of a person used in a cost', () => {
+  const r = validateDraft({ name: 'T', people: people('', 'Alex', 'Kim', 'Lee') }, new Set(['p0']));
+  assert.equal(r.ok, false);
+  assert.equal(r.errors.people, MESSAGES.locked);
+  assert.deepEqual(r.errors.refusedIds, ['p0']);
+  // Not used in a cost: an emptied row is simply left out.
+  assert.equal(validateDraft({ name: 'T', people: people('', 'Alex', 'Kim', 'Lee') }).ok, true);
+});
+
+test('applyDraft copes with a cost that has no joiners list', () => {
+  const trip = { ...goodTrip(), costs: [{ id: 'c1', paidBy: 'p0' }] };
+  const next = applyDraft(trip, validateDraft({ name: 'T', people: people('Sam', 'Alex', 'Kim') }).trip);
+  assert.deepEqual(next.costs[0].joined, []);
 });
 
 // Requirement 4: people used in a cost can't be removed

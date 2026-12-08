@@ -1,6 +1,6 @@
 // Screens. All text goes in through textContent, never as HTML.
 import {
-  MAX_PEOPLE, MIN_PEOPLE, MESSAGES,
+  STORAGE_KEY, MAX_PEOPLE, MIN_PEOPLE, MESSAGES,
   newId, validateDraft, lockedPeople, applyDraft,
   loadTrip, saveTrip, clearTrip,
 } from './trip.js';
@@ -74,7 +74,7 @@ function renderSetup() {
   const editing = Boolean(state.trip);
   const { draft, errors } = state;
   const locked = lockedPeople(state.trip);
-  const dup = new Set(errors.duplicateIds || []);
+  const dup = new Set(errors.refusedIds || []);
   const filled = draft.people.filter((p) => p.name.trim()).length;
 
   const nameInput = h('input', {
@@ -143,7 +143,7 @@ function renderSetup() {
   h('div', { class: 'people', role: 'group', 'aria-labelledby': 'people-label' }, rows),
   errors.people && h('p', { class: 'message', role: 'alert' }, errors.people),
   addButton,
-  locked.size > 0 && h('p', { class: 'note' }, 'People who paid for or joined a cost stay on the trip.'),
+  locked.size > 0 && errors.people !== MESSAGES.locked && h('p', { class: 'note' }, MESSAGES.locked),
   h('button', { type: 'submit', hidden: true, tabindex: '-1' }));
 
   const actions = h('div', { class: 'actions' },
@@ -160,12 +160,12 @@ function renderSetup() {
 
   function clearPeopleError() {
     delete state.errors.people;
-    delete state.errors.duplicateIds;
+    delete state.errors.refusedIds;
   }
 }
 
 function submitSetup() {
-  const result = validateDraft(state.draft);
+  const result = validateDraft(state.draft, lockedPeople(state.trip));
   if (!result.ok) {
     state.errors = result.errors;
     render();
@@ -173,7 +173,15 @@ function submitSetup() {
     (first || root.querySelector('.message'))?.focus?.();
     return;
   }
-  const trip = applyDraft(state.trip, result.trip);
+  let trip;
+  try {
+    trip = applyDraft(state.trip, result.trip);
+  } catch {
+    // The saved trip changed under us (another tab): start over from it.
+    state.trip = loadTrip(storage);
+    openSetup();
+    return;
+  }
   state.trip = trip;
   state.saveFailed = !saveTrip(storage, trip);
   if (state.saveFailed) { render(); return; }
@@ -181,9 +189,13 @@ function submitSetup() {
 }
 
 // ---- The sheet that asks first ----
+let closeSheet = null;
+
 function askNewTrip() {
+  if (closeSheet) return; // already open (double tap)
   const previous = document.activeElement;
   const close = () => {
+    closeSheet = null;
     document.removeEventListener('keydown', onKey);
     backdrop.remove();
     root.removeAttribute('aria-hidden');
@@ -212,6 +224,7 @@ function askNewTrip() {
     h('p', {}, 'This trip and its costs are cleared from this phone.'),
     go,
     keep));
+  closeSheet = close;
   document.addEventListener('keydown', onKey);
   root.setAttribute('aria-hidden', 'true');
   document.body.append(backdrop);
@@ -259,8 +272,14 @@ if (state.trip) openFrame('costs');
 else openSetup();
 
 // Another tab changed or cleared the trip: follow it.
-window.addEventListener('storage', () => {
+window.addEventListener('storage', (e) => {
+  if (e.key !== null && e.key !== STORAGE_KEY) return;
+  const hadTrip = Boolean(state.trip);
   state.trip = loadTrip(storage);
-  if (!state.trip) openSetup();
-  else if (state.view === 'frame') render();
+  if (closeSheet) closeSheet();
+  if (!state.trip) {
+    if (hadTrip || state.view !== 'setup') openSetup();
+  } else if (state.view === 'frame' || !hadTrip) {
+    openFrame();
+  }
 });
