@@ -132,3 +132,94 @@ export function clearTrip(storage) {
     /* nothing to clear */
   }
 }
+
+// ---- Costs ----
+
+export const COST_MESSAGES = {
+  noWhat: 'Say what it was.',
+  noAmount: 'Fill in an amount above €0.',
+  badAmount: "That's not an amount. Try 12.50.",
+  noPayer: 'Choose who paid.',
+  noJoined: 'Tick at least one person who joined.',
+};
+
+// Up to 7 euro digits keeps every sum far inside safe whole numbers.
+const AMOUNT = /^(-?)(\d{0,7})(?:[.,](\d{0,2}))?$/;
+
+/**
+ * Reads an amount as typed on a phone: "12,50", "12.50", "€ 12.5" and "12" all work.
+ * Returns { cents } or { error: 'empty' | 'notPositive' | 'unreadable' }.
+ */
+export function parseAmount(text) {
+  const s = String(text ?? '').replace(/\s+/g, '').replace(/^€/, '');
+  if (!s) return { error: 'empty' };
+  const m = AMOUNT.exec(s);
+  if (!m || (!m[2] && !m[3])) return { error: 'unreadable' };
+  const cents = Number(m[2] || '0') * 100 + Number((m[3] || '').padEnd(2, '0'));
+  if (m[1] || cents <= 0) return { error: 'notPositive' };
+  return { cents };
+}
+
+/** "€12.50": euro sign in front, a dot, always two decimals. */
+export function formatAmount(cents) {
+  const sign = cents < 0 ? '-' : '';
+  const abs = Math.abs(Math.round(cents));
+  const euros = Math.floor(abs / 100).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return `${sign}€${euros}.${String(abs % 100).padStart(2, '0')}`;
+}
+
+/** The amount as it shows in the form's field when a cost is opened: "12.50". */
+export function amountInput(cents) {
+  return `${Math.floor(cents / 100)}.${String(cents % 100).padStart(2, '0')}`;
+}
+
+/**
+ * Checks a cost from the form against the trip's people.
+ * draft: { what, amount (text as typed), paidBy, joined: [ids] }.
+ * Returns { ok, errors: { what?, amount?, paidBy?, joined? }, cost? }.
+ */
+export function validateCost(draft, trip) {
+  const errors = {};
+  const ids = new Set((trip?.people || []).map((p) => p.id));
+  const what = clean(draft.what);
+  if (!what) errors.what = COST_MESSAGES.noWhat;
+
+  const amount = parseAmount(draft.amount);
+  if (amount.error === 'unreadable') errors.amount = COST_MESSAGES.badAmount;
+  else if (amount.error) errors.amount = COST_MESSAGES.noAmount;
+
+  if (!draft.paidBy || !ids.has(draft.paidBy)) errors.paidBy = COST_MESSAGES.noPayer;
+
+  // Keep the trip's order of people, whatever order they were ticked in.
+  const ticked = new Set(draft.joined || []);
+  const joined = (trip?.people || []).filter((p) => ticked.has(p.id)).map((p) => p.id);
+  if (!joined.length) errors.joined = COST_MESSAGES.noJoined;
+
+  if (Object.keys(errors).length) return { ok: false, errors };
+  return { ok: true, errors: {}, cost: { what, cents: amount.cents, paidBy: draft.paidBy, joined } };
+}
+
+/** Adds a checked cost as the newest one. Returns a new trip. */
+export function addCost(trip, checked, id = newId()) {
+  return { ...trip, costs: [...trip.costs, { id, ...checked }] };
+}
+
+/** Replaces a cost, keeping its place. Throws when it's gone (removed in another tab). */
+export function updateCost(trip, id, checked) {
+  if (!trip.costs.some((c) => c.id === id)) throw new Error('That cost is gone.');
+  return { ...trip, costs: trip.costs.map((c) => (c.id === id ? { id, ...checked } : c)) };
+}
+
+/** Removes a cost. Returns a new trip; unchanged when it's already gone. */
+export function removeCost(trip, id) {
+  return { ...trip, costs: trip.costs.filter((c) => c.id !== id) };
+}
+
+/** The trip's costs, newest first (costs are kept in the order they were added). */
+export function costsNewestFirst(trip) {
+  return [...(trip?.costs || [])].reverse();
+}
+
+export function tripTotal(trip) {
+  return (trip?.costs || []).reduce((sum, c) => sum + (Number.isSafeInteger(c.cents) ? c.cents : 0), 0);
+}
