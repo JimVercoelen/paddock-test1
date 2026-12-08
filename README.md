@@ -8,3 +8,5 @@ It runs entirely in the browser; the trip is saved in that browser's own storage
 - `js/app.js`: the screens.
 
 Run it locally: see `.paddock/RUNNING.md`.
+
+// Changed on main by the live run to cause a conflict.
