@@ -1,3 +1,4 @@
+// The Trips page: draws the screens (trip setup, costs, the cost form) and saves the trip in the browser.
 // Screens. All text goes in through textContent, never as HTML.
 import {
   STORAGE_KEY, MAX_PEOPLE, MIN_PEOPLE, MESSAGES,
