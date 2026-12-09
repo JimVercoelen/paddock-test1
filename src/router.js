@@ -5,6 +5,11 @@ export const parseRoute = (hash) => {
   if (path === '/new') return { screen: 'new' };
   const trip = path.match(/^\/trip\/([^/]+)$/);
   if (trip) return { screen: 'trip', tripId: decodeURIComponent(trip[1]) };
+  const cost = path.match(/^\/trip\/([^/]+)\/cost\/([^/]+)$/);
+  if (cost) {
+    const costId = decodeURIComponent(cost[2]);
+    return { screen: 'cost', tripId: decodeURIComponent(cost[1]), costId: costId === 'new' ? null : costId };
+  }
   return { screen: 'unknown' };
 };
 
@@ -22,8 +27,11 @@ export const startRouter = (render) => {
 export const go = (hash) => { location.hash = hash; };
 export const replace = (hash) => { location.replace(hash); };
 
-// Back to where you came from inside the app, or to the trips list.
-export const back = () => {
+// Back to where you came from inside the app, or to the given screen.
+export const back = (fallback = '#/') => {
   if (steps > 0) history.back();
-  else replace('#/');
+  else replace(fallback);
 };
+
+export const tripHash = (tripId) => `#/trip/${encodeURIComponent(tripId)}`;
+export const costHash = (tripId, costId) => `${tripHash(tripId)}/cost/${costId ? encodeURIComponent(costId) : 'new'}`;

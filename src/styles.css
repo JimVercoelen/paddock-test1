@@ -244,6 +244,77 @@ button, input { font: inherit; color: inherit; }
 
 .foot-note { margin: 24px 0 0; text-align: center; color: var(--grey); font-size: 14px; }
 
+/* Amount */
+.amount { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+
+.row-total { background: #fbfaf7; }
+
+/* Person chip as a field row, and the add button among the chips */
+.row-field { flex: 1; min-width: 0; }
+
+.chip-add { display: flex; }
+
+.chip-add .btn-add { margin-top: 0; min-height: 40px; }
+
+.list .btn-add { margin-top: 0; }
+
+/* Note in place */
+.note { padding: 16px; background: var(--red-light); }
+
+/* Person chip as a choice */
+.choices { padding: 16px; }
+
+.choice-list { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.choice {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 8px 16px;
+  background: var(--card);
+  border: 1px solid var(--field-edge);
+  border-radius: 999px;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+}
+
+.choice-input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+
+.choice:focus-within { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--green); }
+
+.choice-tick { display: none; }
+
+.choice-radio.choice-on { background: var(--green); border-color: var(--green); color: #fff; font-weight: 700; }
+
+.choice-checkbox { color: var(--grey); }
+
+.choice-checkbox.choice-on { background: var(--green-light); border-color: #b9dcd5; color: var(--green); font-weight: 700; }
+
+.choice-checkbox.choice-on .choice-tick { display: inline; }
+
+.card-wrong { border-color: var(--red); }
+
+.choices > .field-error { margin-top: 10px; }
+
+/* Amount field with the euro sign in it */
+.label-next { margin-top: 16px; }
+
+.euro { position: relative; }
+
+.euro-sign { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--grey); font-weight: 600; pointer-events: none; }
+
+.field-euro { padding-left: 32px; font-variant-numeric: tabular-nums; }
+
+.fields > .euro + .field-error { margin-top: 8px; }
+
+/* Removing a cost */
+.remove { margin-top: 20px; text-align: center; }
+
+.ask-card { text-align: left; border: 1px solid #efc9bf; border-radius: 14px; }
+
 /* Laptop */
 @media (min-width: 700px) {
   .page { padding-top: 48px; }

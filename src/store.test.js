@@ -48,6 +48,54 @@ test('a new trip is still there for the next visit, newest first', () => {
   expect(again[0].costs).toEqual([]);
 });
 
+test('adding, changing and removing a cost is saved', () => {
+  const storage = fakeStorage();
+  const store = createStore(storage);
+  const trip = store.addTrip('Texel', names);
+  const [anna, ben] = trip.people;
+  const cost = { what: 'Cabin', amountCents: 24000, paidBy: anna.id, joinedBy: [anna.id, ben.id] };
+  const saved = store.addCost(trip.id, cost);
+  expect(createStore(storage).trip(trip.id).costs).toEqual([saved]);
+
+  store.updateCost(trip.id, saved.id, { ...cost, amountCents: 25000 });
+  expect(createStore(storage).trip(trip.id).costs).toEqual([{ ...saved, amountCents: 25000 }]);
+
+  store.removeCost(trip.id, saved.id);
+  expect(createStore(storage).trip(trip.id).costs).toEqual([]);
+});
+
+test('people can be added up to 8 and renamed', () => {
+  const storage = fakeStorage();
+  const store = createStore(storage);
+  const trip = store.addTrip('Texel', names);
+  for (const name of ['Dina', 'Eva', 'Finn', 'Gus', 'Hana', 'Iris']) store.addPerson(trip.id, name);
+  store.renamePerson(trip.id, trip.people[0].id, 'Anne');
+  expect(createStore(storage).trip(trip.id).people.map((p) => p.name))
+    .toEqual(['Anne', 'Ben', 'Cas', 'Dina', 'Eva', 'Finn', 'Gus', 'Hana']);
+});
+
+test('someone is removed only without costs and while 3 people stay', () => {
+  const storage = fakeStorage();
+  const store = createStore(storage);
+  const trip = store.addTrip('Texel', [...names, 'Dina', 'Eva']);
+  const [anna, ben, cas, dina, eva] = trip.people;
+  store.addCost(trip.id, { what: 'Cabin', amountCents: 100, paidBy: anna.id, joinedBy: [ben.id] });
+  expect(store.removePerson(trip.id, anna.id)).toBe(false);
+  expect(store.removePerson(trip.id, ben.id)).toBe(false);
+  expect(store.removePerson(trip.id, cas.id)).toBe(true);
+  expect(store.removePerson(trip.id, dina.id)).toBe(true);
+  expect(store.removePerson(trip.id, eva.id)).toBe(false);
+  expect(createStore(storage).trip(trip.id).people.map((p) => p.name)).toEqual(['Anna', 'Ben', 'Eva']);
+});
+
+test('leaves out a saved cost that cannot be read', () => {
+  const good = { id: 'c1', what: 'Cabin', amountCents: 100, paidBy: 'p1', joinedBy: ['p1'] };
+  const bad = [null, { ...good, amountCents: 1.5 }, { ...good, paidBy: 'gone' }, { ...good, joinedBy: [] }];
+  const trip = { id: 't1', name: 'Texel', people: [{ id: 'p1', name: 'Anna' }], costs: [...bad, good] };
+  const value = JSON.stringify({ version: 1, trips: [trip] });
+  expect(loadTrips(fakeStorage({ [storageKey]: value }))[0].costs).toEqual([good]);
+});
+
 test('renaming and deleting are saved', () => {
   const storage = fakeStorage();
   const store = createStore(storage);
