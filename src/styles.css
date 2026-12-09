@@ -117,7 +117,7 @@ button, input { font: inherit; color: inherit; }
 
 .row-arrow { color: #a3a8a6; font-size: 22px; line-height: 1; }
 
-.row-edit .field { flex: 1; }
+.row-edit .field { flex: 1; font-weight: 600; }
 
 /* Person chip */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
@@ -214,14 +214,16 @@ button, input { font: inherit; color: inherit; }
 
 .ask-title { margin: 0; font-weight: 700; }
 
-.ask-text { margin: 4px 0 0; font-size: 14px; }
+.ask-text { margin: 4px 0 0; color: #5f3329; font-size: 14px; }
 
-.ask-buttons { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; margin-top: 12px; }
+.ask-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
 
 .ask-buttons .btn { margin-top: 0; min-height: 44px; }
 
+.ask-buttons .btn-second { color: var(--ink); }
+
 /* Empty message */
-.empty { padding: 28px 24px; text-align: center; }
+.empty { padding: 36px 24px; text-align: center; }
 
 .empty-sign {
   display: grid;
@@ -238,7 +240,7 @@ button, input { font: inherit; color: inherit; }
 
 .empty-title { margin: 0; font-size: 18px; font-weight: 700; }
 
-.empty-text { margin: 6px 0 0; color: var(--grey); }
+.empty-text { max-width: 320px; margin: 8px auto 0; color: var(--grey); }
 
 .foot-note { margin: 24px 0 0; text-align: center; color: var(--grey); font-size: 14px; }
 
@@ -248,4 +250,7 @@ button, input { font: inherit; color: inherit; }
   .page-head h1 { font-size: 34px; }
   .buttons { display: flex; gap: 12px; }
   .buttons .btn, .buttons .btn + .btn { margin-top: 16px; }
+  .page > .btn { width: calc(50% - 5px); }
+  .ask-buttons { display: flex; justify-content: flex-end; }
+  .ask-buttons .btn { width: auto; min-width: 120px; }
 }
