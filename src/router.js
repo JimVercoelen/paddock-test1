@@ -5,6 +5,8 @@ export const parseRoute = (hash) => {
   if (path === '/new') return { screen: 'new' };
   const trip = path.match(/^\/trip\/([^/]+)$/);
   if (trip) return { screen: 'trip', tripId: decodeURIComponent(trip[1]) };
+  const settle = path.match(/^\/trip\/([^/]+)\/settle$/);
+  if (settle) return { screen: 'settle', tripId: decodeURIComponent(settle[1]) };
   const cost = path.match(/^\/trip\/([^/]+)\/cost\/([^/]+)$/);
   if (cost) {
     const costId = decodeURIComponent(cost[2]);
@@ -34,4 +36,5 @@ export const back = (fallback = '#/') => {
 };
 
 export const tripHash = (tripId) => `#/trip/${encodeURIComponent(tripId)}`;
+export const settleHash = (tripId) => `${tripHash(tripId)}/settle`;
 export const costHash = (tripId, costId) => `${tripHash(tripId)}/cost/${costId ? encodeURIComponent(costId) : 'new'}`;

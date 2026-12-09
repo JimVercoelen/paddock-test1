@@ -2,7 +2,7 @@ import { andList, checkPersonName, costLine, costsOf } from '../costCheck.js';
 import { h, plural, setFieldError, tripSummary } from '../dom.js';
 import { formatCents } from '../money.js';
 import { maxPeople, minPeople } from '../newTripCheck.js';
-import { costHash, go } from '../router.js';
+import { costHash, go, settleHash } from '../router.js';
 
 const initial = (name) => [...name][0].toLocaleUpperCase();
 
@@ -40,6 +40,7 @@ const costsSection = (trip) => {
       ),
     h('div', { class: 'buttons' },
       h('button', { class: 'btn btn-main', type: 'button', onclick: () => go(costHash(trip.id)) }, 'Add a cost'),
+      h('button', { class: 'btn btn-second', type: 'button', onclick: () => go(settleHash(trip.id)) }, 'Settle up'),
     ),
   );
 };
