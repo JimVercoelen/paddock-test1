@@ -57,6 +57,15 @@ test('refuses an empty name, the same person twice and too few people', async ({
   await expect(heading(page, 'Start a trip')).toBeVisible();
 });
 
+test('a double click starts the trip once', async ({ page }) => {
+  await page.goto('/#/new');
+  await fillTrip(page, 'Texel', ['Anna', 'Ben', 'Cas']);
+  await page.getByRole('button', { name: 'Start trip' }).dblclick();
+  await expect(heading(page, 'Texel')).toBeVisible();
+  await page.goto('/#/');
+  await expect(page.getByRole('link', { name: /Texel/ })).toHaveCount(1);
+});
+
 test('Cancel saves nothing', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Start a trip' }).click();

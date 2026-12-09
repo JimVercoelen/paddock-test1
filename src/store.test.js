@@ -31,7 +31,9 @@ test('starts empty when the storage cannot be read', () => {
 
 test('leaves out a broken trip and keeps the others', () => {
   const good = { id: 't1', name: 'Texel', people: [{ id: 'p1', name: 'Anna' }], costs: [] };
-  const value = JSON.stringify({ version: 1, trips: [null, { id: 't2' }, good] });
+  const noName = { ...good, id: 't3', name: ' ' };
+  const nobody = { ...good, id: 't4', people: [{ id: 'p2', name: '' }] };
+  const value = JSON.stringify({ version: 1, trips: [null, { id: 't2' }, noName, nobody, good] });
   expect(loadTrips(fakeStorage({ [storageKey]: value }))).toEqual([good]);
 });
 

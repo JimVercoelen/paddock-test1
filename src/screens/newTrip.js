@@ -36,8 +36,11 @@ export const newTrip = (app, store) => {
 
   for (let i = 0; i < minPeople; i += 1) peopleList.append(personInput());
 
+  let saved = false;
   const submit = (event) => {
     event.preventDefault();
+    // A double click must not start the trip twice.
+    if (saved) return;
     const fields = inputs();
     const result = checkNewTrip(nameInput.value, fields.map((f) => f.value));
     setError(nameInput, nameCard, 'trip-name-error', result.errors.name);
@@ -46,6 +49,7 @@ export const newTrip = (app, store) => {
       app.querySelector('.field-wrong')?.focus();
       return;
     }
+    saved = true;
     const trip = store.addTrip(result.name, result.names);
     replace(`#/trip/${encodeURIComponent(trip.id)}`);
   };

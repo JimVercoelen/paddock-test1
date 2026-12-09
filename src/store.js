@@ -2,10 +2,12 @@
 export const storageKey = 'trips.v1';
 const version = 1;
 
-const isPerson = (p) => p && typeof p.id === 'string' && typeof p.name === 'string';
+const isText = (s) => typeof s === 'string' && s.trim() !== '';
+
+const isPerson = (p) => p && typeof p.id === 'string' && isText(p.name);
 
 const isTrip = (t) =>
-  t && typeof t.id === 'string' && typeof t.name === 'string' &&
+  t && typeof t.id === 'string' && isText(t.name) &&
   Array.isArray(t.people) && t.people.every(isPerson) && Array.isArray(t.costs);
 
 // A missing or unreadable saved value starts as an empty list.
