@@ -5,11 +5,11 @@
 ## Style
 No formatter or linter. Match the existing code:
 - 2 spaces, single quotes, semicolons (`server.mjs`)
-- Arrow functions for small helpers (`src/greeting.js:1`)
+- Arrow functions for small helpers (`src/dom.js:15`)
 - camelCase names
 
 ## Modules
-- ES modules with named exports (`src/greeting.js:1`)
+- ES modules with named exports (`src/router.js:2`)
 - Relative imports include the `.js` extension: the browser needs it (`src/main.js:1`)
 - Node built-ins are imported with the `node:` prefix (`server.mjs:1`)
 - No path aliases, no barrel files

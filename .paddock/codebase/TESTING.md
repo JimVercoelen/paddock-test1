@@ -6,7 +6,7 @@
 - Vitest (`vitest.config.js:3`)
 - `npm test`
 - Files: `src/**/*.test.js`, next to the code
-- Pattern: `test()` and `expect()` imported from `vitest` (`src/greeting.test.js:1`)
+- Pattern: `test()` and `expect()` imported from `vitest` (`src/store.test.js:1`)
 
 ## Integration
 None.
@@ -25,7 +25,7 @@ No CI.
 - Install: `npm install`, `npx playwright install chromium`
 - Start: `npm start`, then open http://localhost:5173
 - Sign in: none
-- Test data: none needed, the app stores nothing
+- Test data: start trips in the app with invented names; they are saved in the browser's `localStorage` under `trips.v1` (`src/store.js:2`), so a fresh browser profile starts empty
 
 ## What's missing
 - No CI: tests only run when someone runs them.
