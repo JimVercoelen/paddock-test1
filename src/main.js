@@ -1,3 +1,4 @@
+// Starts the app: shows the screen that matches the address.
 import { replace, startRouter, tripHash } from './router.js';
 import { costForm } from './screens/costForm.js';
 import { newTrip } from './screens/newTrip.js';
