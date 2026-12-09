@@ -1,4 +1,5 @@
-import { replace, startRouter } from './router.js';
+import { replace, startRouter, tripHash } from './router.js';
+import { costForm } from './screens/costForm.js';
 import { newTrip } from './screens/newTrip.js';
 import { tripScreen } from './screens/trip.js';
 import { tripsList } from './screens/tripsList.js';
@@ -11,8 +12,13 @@ startRouter((route) => {
   window.scrollTo(0, 0);
   if (route.screen === 'list') return tripsList(app, store);
   if (route.screen === 'new') return newTrip(app, store);
-  const trip = route.screen === 'trip' && store.trip(route.tripId);
-  if (trip) return tripScreen(app, trip);
+  const trip = (route.screen === 'trip' || route.screen === 'cost') && store.trip(route.tripId);
+  if (trip && route.screen === 'trip') return tripScreen(app, store, trip.id);
+  if (trip && route.screen === 'cost') {
+    if (!route.costId || trip.costs.some((c) => c.id === route.costId)) return costForm(app, store, trip.id, route.costId);
+    // A cost that is gone falls back to its trip.
+    return replace(tripHash(trip.id));
+  }
   // An unknown address or trip falls back to the trips list.
   replace('#/');
 });

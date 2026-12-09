@@ -1,17 +1,6 @@
-import { h } from '../dom.js';
+import { h, setFieldError } from '../dom.js';
 import { checkNewTrip, maxPeople, minPeople } from '../newTripCheck.js';
 import { back, replace } from '../router.js';
-
-const message = (id, text) => h('p', { class: 'field-error', id }, text);
-
-const setError = (input, holder, id, text) => {
-  input.classList.toggle('field-wrong', Boolean(text));
-  if (text) input.setAttribute('aria-describedby', id);
-  else input.removeAttribute('aria-describedby');
-  input.setAttribute('aria-invalid', text ? 'true' : 'false');
-  holder.querySelector(`#${id}`)?.remove();
-  if (text) input.after(message(id, text));
-};
 
 export const newTrip = (app, store) => {
   const nameInput = h('input', { class: 'field', type: 'text', id: 'trip-name', placeholder: 'Ardennes weekend', autocomplete: 'off' });
@@ -43,8 +32,8 @@ export const newTrip = (app, store) => {
     if (saved) return;
     const fields = inputs();
     const result = checkNewTrip(nameInput.value, fields.map((f) => f.value));
-    setError(nameInput, nameCard, 'trip-name-error', result.errors.name);
-    fields.forEach((f, i) => setError(f, peopleList, `person-error-${i}`, result.errors.people[i]));
+    setFieldError(nameInput, 'trip-name-error', result.errors.name);
+    fields.forEach((f, i) => setFieldError(f, `person-error-${i}`, result.errors.people[i]));
     if (!result.ok) {
       app.querySelector('.field-wrong')?.focus();
       return;
