@@ -133,6 +133,9 @@ export const tripScreen = (app, store, tripId) => {
         onclick: () => {
           // Keep a name that is still being typed.
           document.activeElement?.blur?.();
+          // A refused name stays with its message instead of vanishing.
+          const wrong = editing && app.querySelector('.field-wrong');
+          if (wrong) return wrong.focus();
           editing = !editing;
           adding = false;
           blocked = null;

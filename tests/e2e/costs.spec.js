@@ -154,6 +154,16 @@ test('adds people up to 8 and renames one', async ({ page }) => {
   await expect(people(page).getByText('Hana', { exact: true })).toBeVisible();
 });
 
+test('Done keeps a refused name with its message', async ({ page }) => {
+  await startTrip(page);
+  await people(page).getByRole('button', { name: 'Edit' }).click();
+  await page.getByRole('textbox', { name: 'Person 1' }).fill('Ben');
+  await people(page).getByRole('button', { name: 'Done' }).click();
+  await expect(page.getByText('There is already a Ben. Make the names different.')).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Person 1' })).toHaveValue('Ben');
+  await expect(page.getByRole('textbox', { name: 'Person 1' })).toBeFocused();
+});
+
 test('removes someone only when they are in no cost and 3 people stay', async ({ page }) => {
   await startTrip(page, ['Anna', 'Ben', 'Cas', 'Dina']);
   await addCost(page, 'Cabin', '240', 'Ben', ['Dina']);
