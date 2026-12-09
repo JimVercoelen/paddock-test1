@@ -315,6 +315,17 @@ button, input { font: inherit; color: inherit; }
 
 .ask-card { text-align: left; border: 1px solid #efc9bf; border-radius: 14px; }
 
+/* Settle up */
+.row-pay { display: block; }
+
+.pay-word { color: var(--grey); }
+
+.amount-plus { color: var(--green); }
+
+.amount-minus { color: var(--red); }
+
+.amount-even { color: var(--grey); }
+
 /* Laptop */
 @media (min-width: 700px) {
   .page { padding-top: 48px; }
