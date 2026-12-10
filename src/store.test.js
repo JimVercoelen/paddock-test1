@@ -28,6 +28,7 @@ test.each([
   ['no list of trips', JSON.stringify({ version: 1 })],
   ['a trip without people', JSON.stringify({ version: 1, trips: [{ id: 't1', name: 'A', costs: [] }] })],
   ['a person without a name', JSON.stringify({ version: 1, trips: [{ ...trip, people: [{ id: 'p1' }] }] })],
+  ['a cost that is not a record', JSON.stringify({ version: 1, trips: [{ ...trip, costs: [null] }] })],
 ])('%s is unreadable', (_, raw) => {
   expect(parseSaved(raw)).toEqual({ ok: false });
 });

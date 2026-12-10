@@ -11,7 +11,8 @@ const isTrip = (t) =>
   typeof t.name === 'string' &&
   Array.isArray(t.people) &&
   t.people.every(isPerson) &&
-  Array.isArray(t.costs);
+  Array.isArray(t.costs) &&
+  t.costs.every(isObject);
 
 // Reads the saved text. Nothing saved yet is an empty, readable store.
 // Anything we can't fully understand (bad JSON, wrong shape, a newer version) is
