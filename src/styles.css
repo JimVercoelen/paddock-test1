@@ -327,6 +327,140 @@ input:focus-visible {
   color: var(--green);
 }
 
+.trip-main {
+  display: grid;
+  gap: 16px;
+}
+
+/* ----- Costs ----- */
+
+.costs .empty-title {
+  font-size: 1.1rem;
+  margin: 0 0 4px;
+}
+
+.costs .button {
+  text-decoration: none;
+}
+
+.costs .muted + .button {
+  margin-top: 16px;
+}
+
+.cost-list {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+}
+
+.cost-list li {
+  border-top: 1px solid var(--line);
+}
+
+.cost-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.cost-list li:last-child .cost-row {
+  padding-bottom: 0;
+}
+
+.cost-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cost-row .row-title {
+  font-size: 1rem;
+}
+
+.amount {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ----- Add or change a cost ----- */
+
+.form-title {
+  margin: 16px 0 20px;
+}
+
+.group-label {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.chips.pick {
+  margin-bottom: 0;
+}
+
+.chip.payer,
+.chip.joined {
+  color: var(--muted);
+  border-color: var(--field-line);
+}
+
+.chip.payer.on {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+
+.chip.joined.on {
+  background: var(--green-soft);
+  border-color: var(--green);
+  color: var(--text);
+}
+
+.chips.invalid .chip {
+  border-color: var(--rust);
+}
+
+.prefixed {
+  position: relative;
+}
+
+.prefix {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.35rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.amount-field .input {
+  min-height: 60px;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.input.with-prefix {
+  padding-left: 44px;
+}
+
+.split-hint {
+  margin: -6px 0 4px;
+}
+
+.actions.stacked {
+  flex-direction: column;
+}
+
+.remove-cost {
+  align-self: center;
+  margin-top: 4px;
+}
+
 /* ----- Fields ----- */
 
 .field {

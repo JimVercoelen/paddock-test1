@@ -1,3 +1,5 @@
+import { centsToInput, formatCents, parseAmount } from './money.js';
+
 export const MIN_PEOPLE = 3;
 export const MAX_PEOPLE = 8;
 
@@ -82,7 +84,88 @@ const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 export const peopleLabel = (trip) => plural(trip.people.length, 'person', 'people');
 
-export const costsLabel = (trip) => (trip.costs.length ? plural(trip.costs.length, 'cost', 'costs') : 'no costs yet');
+export const totalCents = (trip) => trip.costs.reduce((sum, c) => sum + c.amountCents, 0);
+
+// "5 costs · €702.40", with " in total" after it under a trip's name.
+export const costsLabel = (trip, { inTotal = false } = {}) => {
+  if (!trip.costs.length) return 'no costs yet';
+  return `${plural(trip.costs.length, 'cost', 'costs')} · ${formatCents(totalCents(trip))}${inTotal ? ' in total' : ''}`;
+};
+
+// ----- Costs -----
+
+// A fresh Add a cost form: nobody picked as payer, everyone ticked as joining.
+export const newCostForm = (trip) => ({ what: '', amount: '', paidBy: null, joinedBy: trip.people.map((p) => p.id) });
+
+export const costForm = (cost) => ({
+  what: cost.what,
+  amount: centsToInput(cost.amountCents),
+  paidBy: cost.paidBy,
+  joinedBy: [...cost.joinedBy],
+});
+
+// Checks the Add or change a cost form.
+// Returns { ok, errors: { what, amount, paidBy, joinedBy }, cents }.
+export const validateCost = (trip, { what, amount, paidBy, joinedBy }) => {
+  const ids = new Set(trip.people.map((p) => p.id));
+  const parsed = parseAmount(amount);
+  const errors = {
+    what: what.trim() ? null : 'Say what it was.',
+    amount: parsed.ok ? null : parsed.error,
+    paidBy: ids.has(paidBy) ? null : 'Pick who paid.',
+    joinedBy: joinedBy.some((id) => ids.has(id)) ? null : 'Tick at least one person.',
+  };
+  const ok = Object.values(errors).every((m) => !m);
+  return { ok, errors, cents: parsed.ok ? parsed.cents : null };
+};
+
+// Joiners in the trip's own order, so a cost always reads the same way.
+const cleanJoiners = (trip, joinedBy) => trip.people.map((p) => p.id).filter((id) => joinedBy.includes(id));
+
+export const addCost = (trip, form, cents, newId = () => crypto.randomUUID(), now = () => new Date()) => ({
+  ...trip,
+  costs: [
+    ...trip.costs,
+    {
+      id: newId(),
+      what: form.what.trim(),
+      amountCents: cents,
+      paidBy: form.paidBy,
+      joinedBy: cleanJoiners(trip, form.joinedBy),
+      createdAt: now().toISOString(),
+    },
+  ],
+});
+
+export const changeCost = (trip, costId, form, cents) => ({
+  ...trip,
+  costs: trip.costs.map((c) =>
+    c.id === costId
+      ? { ...c, what: form.what.trim(), amountCents: cents, paidBy: form.paidBy, joinedBy: cleanJoiners(trip, form.joinedBy) }
+      : c,
+  ),
+});
+
+export const removeCost = (trip, costId) => ({ ...trip, costs: trip.costs.filter((c) => c.id !== costId) });
+
+// Newest first: costs are kept in the order they were added.
+export const costsNewestFirst = (trip) => [...trip.costs].reverse();
+
+const nameOf = (trip, personId) => trip.people.find((p) => p.id === personId)?.name ?? 'Someone';
+
+// "Daan paid · everyone" or "Chloé paid · Anna, Chloé, Daan"
+export const costLine = (trip, cost) => {
+  const everyone = trip.people.every((p) => cost.joinedBy.includes(p.id));
+  const joined = everyone ? 'everyone' : cleanJoiners(trip, cost.joinedBy).map((id) => nameOf(trip, id)).join(', ');
+  return `${nameOf(trip, cost.paidBy)} paid · ${joined}`;
+};
+
+export const splitHint = (trip, joinedBy) => {
+  const n = cleanJoiners(trip, joinedBy).length;
+  if (n === 0) return null;
+  if (n === 1) return 'Only one person joined, so they carry it all.';
+  return `Split equally among these ${n}.`;
+};
 
 export const removeTripMessage = (trip) => {
   const what = trip.costs.length

@@ -120,8 +120,8 @@ describe('the list of trips', () => {
   test('says how many people and costs a trip has', () => {
     expect(peopleLabel(trip())).toBe('3 people');
     expect(costsLabel(trip())).toBe('no costs yet');
-    expect(costsLabel(trip(undefined, [{}]))).toBe('1 cost');
-    expect(costsLabel(trip(undefined, [{}, {}]))).toBe('2 costs');
+    expect(costsLabel(trip(undefined, [{ amountCents: 1250 }]))).toBe('1 cost · €12.50');
+    expect(costsLabel(trip(undefined, [{ amountCents: 1250 }, { amountCents: 750 }]))).toBe('2 costs · €20.00');
   });
 
   test('removing a trip says what goes with it', () => {

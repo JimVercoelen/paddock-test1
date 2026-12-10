@@ -33,6 +33,31 @@ test.each([
   expect(parseSaved(raw)).toEqual({ ok: false });
 });
 
+const cost = { id: 'c1', what: 'Dinner', amountCents: 9000, paidBy: 'p1', joinedBy: ['p1'] };
+const withCost = (changes) => JSON.stringify({ version: 1, trips: [{ ...trip, costs: [{ ...cost, ...changes }] }] });
+
+test('saved costs come back as they were', () => {
+  const storage = memory();
+  saveTrips(storage, [{ ...trip, costs: [cost] }]);
+  expect(loadTrips(storage)).toEqual({ ok: true, trips: [{ ...trip, costs: [cost] }] });
+});
+
+test.each([
+  ['without a description', { what: undefined }],
+  ['without an amount', { amountCents: undefined }],
+  ['with an amount in text', { amountCents: '9000' }],
+  ['with half a cent', { amountCents: 12.5 }],
+  ['of zero', { amountCents: 0 }],
+  ['without a payer', { paidBy: null }],
+  ['without joiners', { joinedBy: undefined }],
+  ['with a joiner that is not a person id', { joinedBy: [1] }],
+  ['with nobody joining', { joinedBy: [] }],
+  ['paid by someone not in the trip', { paidBy: 'p9' }],
+  ['joined by someone not in the trip', { joinedBy: ['p1', 'p9'] }],
+])('a cost %s is unreadable', (_, changes) => {
+  expect(parseSaved(withCost(changes))).toEqual({ ok: false });
+});
+
 test('storage that refuses to be read is unreadable', () => {
   const blocked = {
     getItem: () => {

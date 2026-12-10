@@ -5,6 +5,18 @@ const isObject = (value) => typeof value === 'object' && value !== null && !Arra
 
 const isPerson = (p) => isObject(p) && typeof p.id === 'string' && typeof p.name === 'string';
 
+// A cost only makes sense when its payer and joiners are people of the same trip.
+const isCost = (c, personIds) =>
+  isObject(c) &&
+  typeof c.id === 'string' &&
+  typeof c.what === 'string' &&
+  Number.isSafeInteger(c.amountCents) &&
+  c.amountCents > 0 &&
+  personIds.has(c.paidBy) &&
+  Array.isArray(c.joinedBy) &&
+  c.joinedBy.length > 0 &&
+  c.joinedBy.every((id) => personIds.has(id));
+
 const isTrip = (t) =>
   isObject(t) &&
   typeof t.id === 'string' &&
@@ -12,7 +24,12 @@ const isTrip = (t) =>
   Array.isArray(t.people) &&
   t.people.every(isPerson) &&
   Array.isArray(t.costs) &&
-  t.costs.every(isObject);
+  costsMakeSense(t);
+
+const costsMakeSense = (t) => {
+  const personIds = new Set(t.people.map((p) => p.id));
+  return t.costs.every((c) => isCost(c, personIds));
+};
 
 // Reads the saved text. Nothing saved yet is an empty, readable store.
 // Anything we can't fully understand (bad JSON, wrong shape, a newer version) is

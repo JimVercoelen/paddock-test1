@@ -141,7 +141,14 @@ test('someone in a cost cannot be removed', async ({ page }) => {
   const people = ['Anna', 'Ben', 'Cleo', 'Daan'].map((name) => ({ id: name.toLowerCase(), name }));
   const saved = {
     version: 1,
-    trips: [{ id: 't1', name: 'Ardennes', people, costs: [{ id: 'c1', paidBy: 'anna', joinedBy: ['ben'] }] }],
+    trips: [
+      {
+        id: 't1',
+        name: 'Ardennes',
+        people,
+        costs: [{ id: 'c1', what: 'Dinner', amountCents: 9000, paidBy: 'anna', joinedBy: ['ben'] }],
+      },
+    ],
   };
   await page.addInitScript((value) => localStorage.setItem('trips', value), JSON.stringify(saved));
   await page.goto('/#/trip/t1');
