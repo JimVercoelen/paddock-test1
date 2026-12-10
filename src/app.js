@@ -46,14 +46,12 @@ const h = (tag, attrs = {}, ...children) => {
 
 export const startApp = ({ root, storage = window.localStorage, location = window.location } = {}) => {
   // costScreen: the Add or change a cost form for the address it was opened on.
-  // cameFromTrip: the cost screen was opened from its trip, so leaving it steps Back instead of adding an address.
   const state = {
     loaded: loadTrips(storage),
     route: parseHash(location.hash),
     panel: null,
     focus: null,
     costScreen: null,
-    cameFromTrip: false,
   };
 
   const trips = () => (state.loaded.ok ? state.loaded.trips : []);
@@ -479,8 +477,10 @@ export const startApp = ({ root, storage = window.localStorage, location = windo
 
   // ----- Add or change a cost -----
 
+  // A cost screen opened from its trip steps Back instead of adding an address.
+  // That is noted on the address itself, so it still holds after a reload.
   const leaveCost = (tripId) => {
-    if (state.cameFromTrip) history.back();
+    if (history.state?.fromTrip) history.back();
     else location.replace(tripHash(tripId));
   };
 
@@ -667,8 +667,9 @@ export const startApp = ({ root, storage = window.localStorage, location = windo
   function onRoute() {
     const before = state.route;
     state.route = parseHash(location.hash);
-    state.cameFromTrip =
-      state.route.view === 'cost' && before.view === 'trip' && before.tripId === state.route.tripId;
+    if (state.route.view === 'cost' && before.view === 'trip' && before.tripId === state.route.tripId) {
+      history.replaceState({ fromTrip: true }, '');
+    }
     state.panel = null;
     state.costScreen = null;
     render();
