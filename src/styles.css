@@ -1,0 +1,748 @@
+:root {
+  --page: #f5f3ee;
+  --card: #ffffff;
+  --line: #e7e3da;
+  --field-line: #d6d2bf;
+  --text: #1f2430;
+  --muted: #5d6470;
+  --green: #0f6f63;
+  --green-dark: #0b5a50;
+  --green-soft: #e3f1ec;
+  --rust: #a8461f;
+  --rust-soft: #fcede5;
+  --rust-line: #f2c9b6;
+  --radius: 16px;
+  --radius-field: 12px;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+  background: var(--page);
+  font-variant-numeric: tabular-nums;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--page);
+  line-height: 1.45;
+}
+
+body.panel-open {
+  overflow: hidden;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+a {
+  color: var(--green);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 0.875rem;
+}
+
+/* ----- Page ----- */
+
+.page {
+  padding: 24px 16px 40px;
+  margin: 0 auto;
+}
+
+.page.narrow {
+  max-width: 688px;
+}
+
+.page.wide {
+  max-width: 1008px;
+}
+
+.page-head {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.page-head .muted {
+  margin-top: 4px;
+}
+
+.button.head-action {
+  width: 100%;
+}
+
+/* ----- Card ----- */
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px 16px;
+}
+
+.card.empty {
+  text-align: center;
+  padding: 28px 16px 24px;
+}
+
+.card.empty h2 {
+  font-size: 1.15rem;
+  margin-bottom: 6px;
+}
+
+.card.empty .button {
+  margin-top: 20px;
+}
+
+.card-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+
+/* ----- Buttons ----- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 12px 20px;
+  border-radius: var(--radius-field);
+  border: 1px solid transparent;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.button.wide {
+  width: 100%;
+}
+
+.button.primary {
+  background: var(--green);
+  color: #fff;
+}
+
+.button.primary:hover {
+  background: var(--green-dark);
+}
+
+.button.outline {
+  background: var(--card);
+  border-color: var(--line);
+  color: var(--text);
+}
+
+.notice .button.outline {
+  border-color: var(--text);
+}
+
+.button.danger {
+  background: var(--rust);
+  color: #fff;
+}
+
+.button.danger-outline {
+  background: var(--card);
+  border-color: var(--rust-line);
+  color: var(--rust);
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.link {
+  background: none;
+  border: 0;
+  padding: 8px 0;
+  color: var(--green);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.text-danger {
+  background: none;
+  border: 0;
+  padding: 12px 8px;
+  color: var(--rust);
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--green) 45%, transparent);
+  outline-offset: 2px;
+}
+
+/* ----- Rows ----- */
+
+.trip-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.card.trip-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 12px 0 0;
+}
+
+.trip-link {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 18px 0 18px 16px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.row-title {
+  font-weight: 700;
+  font-size: 1.1rem;
+  overflow-wrap: anywhere;
+}
+
+.row-sub {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.chevron {
+  color: var(--green);
+  font-size: 1.6rem;
+  font-weight: 700;
+  text-decoration: none;
+  padding: 0 4px 4px;
+}
+
+/* ----- Notice ----- */
+
+.notice {
+  border-radius: var(--radius);
+  padding: 20px 16px;
+}
+
+.notice h2 {
+  font-size: 1.15rem;
+  margin-bottom: 6px;
+}
+
+.notice .button {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.notice.bad {
+  background: var(--rust-soft);
+  border: 1px solid var(--rust-line);
+}
+
+.notice.bad h2 {
+  color: var(--rust);
+}
+
+/* ----- Trip ----- */
+
+.back {
+  display: inline-block;
+  font-weight: 700;
+  text-decoration: none;
+  padding: 4px 0;
+}
+
+.trip-head {
+  margin: 16px 0 20px;
+}
+
+.trip-head h1 {
+  overflow-wrap: anywhere;
+}
+
+.trip-head .muted {
+  margin-top: 4px;
+}
+
+.trip-grid {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.chip {
+  min-height: 42px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.chip.add {
+  border-style: dashed;
+  color: var(--green);
+}
+
+.trip-main {
+  display: grid;
+  gap: 16px;
+}
+
+/* ----- Costs ----- */
+
+.costs .empty-title {
+  font-size: 1.1rem;
+  margin: 0 0 4px;
+}
+
+.costs .button {
+  text-decoration: none;
+}
+
+.costs .muted + .button {
+  margin-top: 16px;
+}
+
+.cost-list {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+}
+
+.cost-list li {
+  border-top: 1px solid var(--line);
+}
+
+.cost-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.cost-list li:last-child .cost-row {
+  padding-bottom: 0;
+}
+
+.cost-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cost-row .row-title {
+  font-size: 1rem;
+}
+
+.amount {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ----- Who owes whom ----- */
+
+.notice.good {
+  background: var(--green-soft);
+  padding: 16px;
+}
+
+.notice.good h3 {
+  font-size: 1.05rem;
+  margin: 0 0 4px;
+}
+
+.notice.good p {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.balance-list,
+.payment-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.balance-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+
+.balance-row:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.balance-row .row-title {
+  font-size: 1rem;
+}
+
+.standing {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.standing-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.standing .amount {
+  font-size: 1.1rem;
+}
+
+.standing.gets {
+  color: var(--green);
+}
+
+.standing.owes {
+  color: var(--rust);
+}
+
+.standing.even {
+  color: var(--muted);
+}
+
+.settle {
+  margin-top: 6px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.settle .card-title {
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+
+.payment-list {
+  display: grid;
+  gap: 10px;
+}
+
+.payment-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px;
+  border-radius: var(--radius-field);
+  background: var(--green-soft);
+}
+
+.payment-row .amount {
+  font-size: 1.1rem;
+}
+
+/* ----- Add or change a cost ----- */
+
+.form-title {
+  margin: 16px 0 20px;
+}
+
+.group-label {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.chips.pick {
+  margin-bottom: 0;
+}
+
+.chip.payer,
+.chip.joined {
+  color: var(--muted);
+  border-color: var(--field-line);
+}
+
+.chip.payer.on {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+
+.chip.joined.on {
+  background: var(--green-soft);
+  border-color: var(--green);
+  color: var(--text);
+}
+
+.chips.invalid .chip {
+  border-color: var(--rust);
+}
+
+.prefixed {
+  position: relative;
+}
+
+.prefix {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.35rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.amount-field .input {
+  min-height: 60px;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.input.with-prefix {
+  padding-left: 44px;
+}
+
+.split-hint {
+  margin: -6px 0 4px;
+}
+
+.actions.stacked {
+  flex-direction: column;
+}
+
+.remove-cost {
+  align-self: center;
+  margin-top: 4px;
+}
+
+/* ----- Fields ----- */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+fieldset.field {
+  gap: 10px;
+}
+
+.field .field {
+  margin: 0;
+}
+
+.field label,
+.field legend {
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 0;
+  margin-bottom: 0;
+}
+
+.field legend {
+  margin-bottom: 8px;
+}
+
+.hint {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.input {
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 14px;
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius-field);
+  background: var(--card);
+  color: var(--text);
+}
+
+.input::placeholder {
+  color: var(--muted);
+}
+
+.input.invalid {
+  border-color: var(--rust);
+  background: var(--rust-soft);
+}
+
+.error {
+  color: var(--rust);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+/* ----- Panel ----- */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(60, 66, 72, 0.5);
+  display: flex;
+  align-items: flex-end;
+  z-index: 10;
+}
+
+.panel {
+  width: 100%;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: var(--card);
+  border-radius: 20px 20px 0 0;
+  padding: 24px 16px 20px;
+}
+
+.panel h2 {
+  font-size: 1.3rem;
+  margin-bottom: 16px;
+}
+
+.panel > p {
+  margin-bottom: 20px;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.remove-person {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 8px;
+}
+
+/* ----- Computer ----- */
+
+@media (min-width: 720px) {
+  .page {
+    padding: 40px 24px;
+  }
+
+  h1 {
+    font-size: 2.25rem;
+  }
+
+  .page.narrow {
+    max-width: 704px;
+  }
+
+  .page.wide {
+    max-width: 1024px;
+  }
+
+  .page-head {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .button.head-action {
+    width: auto;
+  }
+
+  .card {
+    padding: 24px 22px;
+  }
+
+  .card.empty {
+    padding: 44px 28px;
+  }
+
+  .card.empty p {
+    max-width: 21rem;
+    margin: 0 auto;
+  }
+
+  .card.empty .button.wide {
+    width: auto;
+  }
+
+  .notice {
+    padding: 28px;
+  }
+
+  .notice p {
+    max-width: 34rem;
+  }
+
+  .notice .button {
+    width: auto;
+  }
+
+  .trip-grid {
+    grid-template-columns: 1.15fr 1fr;
+    gap: 20px;
+  }
+
+  .backdrop {
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .panel {
+    max-width: 480px;
+    border-radius: 20px;
+    padding: 28px;
+  }
+
+  .actions {
+    flex-direction: row;
+  }
+}

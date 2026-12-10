@@ -1,3 +1,3 @@
-import { greeting } from './greeting.js';
+import { startApp } from './app.js';
 
-document.title = greeting('Starter');
+startApp({ root: document.getElementById('app') });
