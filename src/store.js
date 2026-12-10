@@ -5,6 +5,16 @@ const isObject = (value) => typeof value === 'object' && value !== null && !Arra
 
 const isPerson = (p) => isObject(p) && typeof p.id === 'string' && typeof p.name === 'string';
 
+const isCost = (c) =>
+  isObject(c) &&
+  typeof c.id === 'string' &&
+  typeof c.what === 'string' &&
+  Number.isSafeInteger(c.amountCents) &&
+  c.amountCents > 0 &&
+  typeof c.paidBy === 'string' &&
+  Array.isArray(c.joinedBy) &&
+  c.joinedBy.every((id) => typeof id === 'string');
+
 const isTrip = (t) =>
   isObject(t) &&
   typeof t.id === 'string' &&
@@ -12,7 +22,7 @@ const isTrip = (t) =>
   Array.isArray(t.people) &&
   t.people.every(isPerson) &&
   Array.isArray(t.costs) &&
-  t.costs.every(isObject);
+  t.costs.every(isCost);
 
 // Reads the saved text. Nothing saved yet is an empty, readable store.
 // Anything we can't fully understand (bad JSON, wrong shape, a newer version) is
