@@ -191,6 +191,14 @@ test('Back and reload stay on the screen you were on', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Ardennes' })).toBeVisible();
 });
 
+test('a trip in the list stays a compact row on a computer', async ({ page }) => {
+  await page.setViewportSize(computer);
+  await page.goto('/');
+  await startTrip(page, 'Ardennes');
+  await page.getByRole('link', { name: '‹ Trips' }).click();
+  await expect.poll(async () => (await page.locator('.trip-row').boundingBox())?.height).toBeLessThan(100);
+});
+
 test('the address of a trip that is gone shows the list', async ({ page }) => {
   await page.goto('/#/trip/gone');
   await expect(page.getByRole('heading', { level: 1, name: 'Trips' })).toBeVisible();

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "services": [
+    {
+      "id": "web",
+      "name": "Web server",
+      "command": "node server.mjs",
+      "port": 5173,
+      "env": [],
+      "depends_on": [],
+      "health": { "http": "http://localhost:5173" }
+    }
+  ]
+}

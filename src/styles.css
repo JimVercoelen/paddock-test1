@@ -213,7 +213,7 @@ input:focus-visible {
   gap: 12px;
 }
 
-.trip-row {
+.card.trip-row {
   display: flex;
   align-items: center;
   gap: 4px;
@@ -318,6 +318,7 @@ input:focus-visible {
   background: var(--card);
   color: var(--text);
   font-weight: 700;
+  font-size: 0.95rem;
   cursor: pointer;
 }
 
@@ -443,9 +444,17 @@ fieldset.field {
     font-size: 2.25rem;
   }
 
+  .page.narrow {
+    max-width: 704px;
+  }
+
+  .page.wide {
+    max-width: 1024px;
+  }
+
   .page-head {
     flex-direction: row;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
   }
 
@@ -457,8 +466,34 @@ fieldset.field {
     padding: 24px 22px;
   }
 
+  .card.empty {
+    padding: 44px 28px;
+  }
+
+  .card.empty p {
+    max-width: 21rem;
+    margin: 0 auto;
+  }
+
+  .card.empty .button.wide {
+    width: auto;
+  }
+
+  .notice {
+    padding: 28px;
+  }
+
+  .notice p {
+    max-width: 34rem;
+  }
+
+  .notice .button {
+    width: auto;
+  }
+
   .trip-grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 20px;
   }
 
   .backdrop {
