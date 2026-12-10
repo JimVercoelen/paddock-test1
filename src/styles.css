@@ -387,6 +387,106 @@ input:focus-visible {
   white-space: nowrap;
 }
 
+/* ----- Who owes whom ----- */
+
+.notice.good {
+  background: var(--green-soft);
+  padding: 16px;
+}
+
+.notice.good h3 {
+  font-size: 1.05rem;
+  margin: 0 0 4px;
+}
+
+.notice.good p {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.balance-list,
+.payment-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.balance-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+
+.balance-row:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.balance-row .row-title {
+  font-size: 1rem;
+}
+
+.standing {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.standing-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.standing .amount {
+  font-size: 1.1rem;
+}
+
+.standing.gets {
+  color: var(--green);
+}
+
+.standing.owes {
+  color: var(--rust);
+}
+
+.standing.even {
+  color: var(--muted);
+}
+
+.settle {
+  margin-top: 6px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.settle .card-title {
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+
+.payment-list {
+  display: grid;
+  gap: 10px;
+}
+
+.payment-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px;
+  border-radius: var(--radius-field);
+  background: var(--green-soft);
+}
+
+.payment-row .amount {
+  font-size: 1.1rem;
+}
+
 /* ----- Add or change a cost ----- */
 
 .form-title {
