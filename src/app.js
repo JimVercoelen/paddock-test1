@@ -518,8 +518,18 @@ export const startApp = ({ root, storage = window.localStorage, location = windo
     const { form, errors } = screen;
     const adding = cost === null;
 
+    // Leaving the screen happens on the next address change; until then a second tap does nothing,
+    // so a quick double tap on Save cost can't add the same cost twice.
+    const done = (change) => {
+      if (screen.left) return;
+      screen.left = true;
+      commit(replaceTrip(trips(), change()));
+      leaveCost(trip.id);
+    };
+
     const submit = (e) => {
       e.preventDefault();
+      if (screen.left) return;
       const result = validateCost(trip, form);
       if (!result.ok) {
         screen.errors = result.errors;
@@ -528,9 +538,7 @@ export const startApp = ({ root, storage = window.localStorage, location = windo
         render();
         return;
       }
-      const next = adding ? addCost(trip, form, result.cents) : changeCost(trip, cost.id, form, result.cents);
-      commit(replaceTrip(trips(), next));
-      leaveCost(trip.id);
+      done(() => (adding ? addCost(trip, form, result.cents) : changeCost(trip, cost.id, form, result.cents)));
     };
 
     const hint = splitHint(trip, form.joinedBy);
@@ -612,10 +620,7 @@ export const startApp = ({ root, storage = window.localStorage, location = windo
               {
                 type: 'button',
                 class: 'text-danger remove-cost',
-                onclick: () => {
-                  commit(replaceTrip(trips(), removeCost(trip, cost.id)));
-                  leaveCost(trip.id);
-                },
+                onclick: () => done(() => removeCost(trip, cost.id)),
               },
               'Remove cost',
             ),

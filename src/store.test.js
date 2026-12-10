@@ -51,6 +51,9 @@ test.each([
   ['without a payer', { paidBy: null }],
   ['without joiners', { joinedBy: undefined }],
   ['with a joiner that is not a person id', { joinedBy: [1] }],
+  ['with nobody joining', { joinedBy: [] }],
+  ['paid by someone not in the trip', { paidBy: 'p9' }],
+  ['joined by someone not in the trip', { joinedBy: ['p1', 'p9'] }],
 ])('a cost %s is unreadable', (_, changes) => {
   expect(parseSaved(withCost(changes))).toEqual({ ok: false });
 });

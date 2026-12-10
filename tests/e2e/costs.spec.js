@@ -201,3 +201,14 @@ test('the address of a cost that is gone shows its trip', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Ardennes' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'No costs yet' })).toBeVisible();
 });
+
+test('a quick double tap on Save cost adds the cost once', async ({ page }) => {
+  await page.getByRole('link', { name: 'Add a cost' }).click();
+  await page.getByLabel('What was it?').fill('Dinner');
+  await page.getByLabel('Amount').fill('30');
+  await paid(page).getByRole('button', { name: 'Anna' }).click();
+  await page.getByRole('button', { name: 'Save cost' }).dblclick();
+  await expect(page.getByRole('heading', { level: 1, name: 'Ardennes' })).toBeVisible();
+  await expect(rows(page)).toHaveCount(1);
+  await expect(head(page)).toContainText('1 cost · €30.00 in total');
+});
