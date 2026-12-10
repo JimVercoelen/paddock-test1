@@ -1,3 +1,4 @@
+// The Trips app's screens: the list of trips, a trip with its people and costs, and adding or changing a cost.
 import { costHash, listHash, parseHash, tripHash } from './router.js';
 import { formatCents } from './money.js';
 import { loadTrips, saveTrips } from './store.js';
