@@ -64,24 +64,36 @@ export const startApp = ({ root, storage = window.localStorage, location = windo
 
   // ----- Panels -----
 
-  const field = ({ id, label, hint, value, placeholder, error, oninput }) =>
-    h(
+  // A message goes away as soon as its field is typed in. No redraw, so the cursor stays put.
+  const field = ({ id, label, hint, value, placeholder, error, oninput, clearError }) => {
+    const message = error ? h('p', { class: 'error', id: `${id}-error` }, error) : null;
+    const input = h('input', {
+      id,
+      type: 'text',
+      class: error ? 'input invalid' : 'input',
+      value,
+      placeholder,
+      autocomplete: 'off',
+      'aria-invalid': error ? 'true' : null,
+      'aria-describedby': error ? `${id}-error` : null,
+      oninput: (e) => {
+        oninput(e);
+        if (!message) return;
+        clearError();
+        message.remove();
+        input.classList.remove('invalid');
+        input.removeAttribute('aria-invalid');
+        input.removeAttribute('aria-describedby');
+      },
+    });
+    return h(
       'div',
       { class: 'field' },
       label && h('label', { for: id }, label, hint && h('span', { class: 'hint' }, ` ${hint}`)),
-      h('input', {
-        id,
-        type: 'text',
-        class: error ? 'input invalid' : 'input',
-        value,
-        placeholder,
-        autocomplete: 'off',
-        'aria-invalid': error ? 'true' : null,
-        'aria-describedby': error ? `${id}-error` : null,
-        oninput,
-      }),
-      error && h('p', { class: 'error', id: `${id}-error` }, error),
+      input,
+      message,
     );
+  };
 
   const panelShell = (title, body, onsubmit) =>
     h(
@@ -131,6 +143,7 @@ export const startApp = ({ root, storage = window.localStorage, location = windo
           placeholder: 'Like "Ardennes weekend"',
           error: errors?.name,
           oninput: (e) => (panel.name = e.target.value),
+          clearError: () => (panel.errors.name = null),
         }),
         h(
           'fieldset',
@@ -143,6 +156,7 @@ export const startApp = ({ root, storage = window.localStorage, location = windo
               placeholder: 'Name',
               error: errors?.people[i],
               oninput: (e) => (panel.names[i] = e.target.value),
+              clearError: () => (panel.errors.people[i] = null),
             }),
           ),
           errors?.group && h('p', { class: 'error' }, errors.group),
@@ -213,6 +227,7 @@ export const startApp = ({ root, storage = window.localStorage, location = windo
           placeholder: 'Name',
           error: panel.error,
           oninput: (e) => (panel.name = e.target.value),
+          clearError: () => (panel.error = null),
         }),
         actions(
           h('button', { type: 'submit', class: 'button primary' }, adding ? 'Add' : 'Save name'),

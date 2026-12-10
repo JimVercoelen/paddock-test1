@@ -78,6 +78,12 @@ test('a trip that is not filled in right is refused under the wrong field', asyn
   await panel.getByRole('button', { name: 'Start trip' }).click();
   await expect(panel.locator('#person-2-error')).toHaveText('Anna is in twice. Give everyone their own name.');
   await expect(panel).toBeVisible();
+
+  // Typing in the field takes its message away, also after the panel is redrawn.
+  await panel.locator('#person-2').fill('Cleo');
+  await expect(panel.locator('#person-2-error')).toHaveCount(0);
+  await panel.getByRole('button', { name: '+ Add someone' }).click();
+  await expect(panel.locator('#person-2-error')).toHaveCount(0);
 });
 
 test('Add someone stops at 8 names in the new trip', async ({ page }) => {
