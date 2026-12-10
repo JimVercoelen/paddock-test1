@@ -1,6 +1,7 @@
 // The Trips app's screens: the list of trips, a trip with its people and costs, and adding or changing a cost.
 import { costHash, listHash, parseHash, tripHash } from './router.js';
 import { formatCents } from './money.js';
+import { balances, settle } from './balances.js';
 import { loadTrips, saveTrips } from './store.js';
 import {
   MAX_PEOPLE,
@@ -402,6 +403,7 @@ export const startApp = ({ root, storage = window.localStorage, location = windo
           peopleCard(trip),
           costsCard(trip),
         ),
+        owesCard(trip),
       ),
     );
 
@@ -473,6 +475,69 @@ export const startApp = ({ root, storage = window.localStorage, location = windo
           ),
         ),
       ),
+    );
+  };
+
+  const owesCard = (trip) => {
+    const title = h('h2', { class: 'card-title', id: 'owes-title' }, 'Who owes whom');
+    const nothingOwed = (help) =>
+      h('div', { class: 'notice good' }, h('h3', {}, 'Nothing is owed'), h('p', {}, help));
+    const card = (...body) => h('section', { class: 'card owes', 'aria-labelledby': 'owes-title' }, title, ...body);
+
+    if (!trip.costs.length) return card(nothingOwed("Once there are costs, you'll see here who pays whom."));
+
+    const rows = balances(trip);
+    const payments = settle(rows);
+    const nameOf = (id) => rows.find((r) => r.personId === id).name;
+    const standing = (cents) => {
+      if (cents > 0) return { cls: 'gets', label: 'gets back' };
+      if (cents < 0) return { cls: 'owes', label: 'owes' };
+      return { cls: 'even', label: 'even' };
+    };
+
+    return card(
+      h(
+        'ul',
+        { class: 'balance-list' },
+        rows.map((r) => {
+          const { cls, label } = standing(r.balanceCents);
+          return h(
+            'li',
+            { class: 'balance-row' },
+            h(
+              'span',
+              { class: 'cost-text' },
+              h('span', { class: 'row-title' }, r.name),
+              h('span', { class: 'row-sub' }, `Paid ${formatCents(r.paidCents)} · share ${formatCents(r.shareCents)}`),
+            ),
+            h(
+              'span',
+              { class: `standing ${cls}` },
+              h('span', { class: 'standing-label' }, label),
+              h('span', { class: 'amount' }, formatCents(Math.abs(r.balanceCents))),
+            ),
+          );
+        }),
+      ),
+      payments.length
+        ? h(
+            'div',
+            { class: 'settle' },
+            h('h3', { class: 'card-title' }, `To settle up: ${payments.length} ${payments.length === 1 ? 'payment' : 'payments'}`),
+            h(
+              'ul',
+              { class: 'payment-list' },
+              payments.map((p) =>
+                h(
+                  'li',
+                  { class: 'payment-row' },
+                  h('span', {}, h('strong', {}, nameOf(p.from)), ' pays ', h('strong', {}, nameOf(p.to))),
+                  h('span', { class: 'amount' }, formatCents(p.cents)),
+                ),
+              ),
+            ),
+          )
+        : h('div', { class: 'settle' }, nothingOwed('Everyone paid their share.')),
     );
   };
 
