@@ -1,3 +1,3 @@
-import { greeting } from './greeting.js';
+import { startView } from './view.js';
 
-document.title = greeting('Starter');
+startView(document.querySelector('#app'));
