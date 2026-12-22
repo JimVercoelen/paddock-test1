@@ -29,7 +29,7 @@ test('a trip needs a name, dates in order and 3 to 8 people', async ({ page }, i
   await expect(page.getByRole('textbox', { name: /^Person \d$/ })).toHaveCount(8);
   await expect(button(page, 'Add a person')).toBeDisabled();
   await shot(page, info, '02-eight-people');
-  for (let i = 8; i > 3; i -= 1) await button(page, `Remove person ${i}`).or(button(page, 'Remove Daan')).last().click();
+  for (let i = 8; i > 3; i -= 1) await page.getByRole('button', { name: /^Remove / }).last().click();
   await expect(page.getByRole('textbox', { name: /^Person \d$/ })).toHaveCount(3);
   for (const remove of await page.getByRole('button', { name: /^Remove / }).all()) await expect(remove).toBeDisabled();
   await shot(page, info, '02-three-people');
@@ -198,6 +198,15 @@ for (const [device, width, height] of [
     await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(246, 244, 239)');
     await expect(button(page, 'Start trip')).toHaveCSS('background-color', 'rgb(15, 107, 92)');
     await fits();
+    if (device === 'phone') {
+      // One column: each field starts at the same left edge, below the one before.
+      const fields = [page.getByLabel('Trip name'), page.getByLabel('From'), person(page, 1), person(page, 2)];
+      const boxes = await Promise.all(fields.map((field) => field.boundingBox()));
+      for (const [index, box] of boxes.entries()) {
+        expect(box.x).toBeCloseTo(boxes[0].x, 0);
+        if (index) expect(box.y).toBeGreaterThan(boxes[index - 1].y + boxes[index - 1].height);
+      }
+    }
     await shot(page, info, `13-${device}-empty`);
     await button(page, 'Start trip').click();
     await fits();
