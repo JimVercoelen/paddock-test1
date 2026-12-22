@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { formatAmount, formatEuros, isAmount, parseAmount } from './money.js';
+import { formatAmount, formatBalance, formatEuros, isAmount, parseAmount } from './money.js';
 
 test.each([
   ['12.50', 1250],
@@ -37,6 +37,10 @@ test('writes amounts with two decimals', () => {
   expect(formatAmount(4500)).toBe('45.00');
   expect(formatEuros(1250)).toBe('€12.50');
   expect(formatEuros(5)).toBe('€0.05');
+});
+
+test('writes a balance with its sign', () => {
+  expect([1250, -1250, -5, 0].map(formatBalance)).toEqual(['+€12.50', '−€12.50', '−€0.05', '€0.00']);
 });
 
 test('a kept amount is whole cents above zero', () => {

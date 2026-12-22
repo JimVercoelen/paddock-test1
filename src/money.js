@@ -4,6 +4,12 @@ export const formatAmount = (cents) => `${Math.floor(cents / 100)}.${String(cent
 
 export const formatEuros = (cents) => `€${formatAmount(cents)}`;
 
+// With its sign: "+€12.50", "−€12.50", or "€0.00".
+export const formatBalance = (cents) => {
+  const sign = cents > 0 ? '+' : '−';
+  return cents === 0 ? formatEuros(0) : `${sign}${formatEuros(Math.abs(cents))}`;
+};
+
 // Reads a typed amount: { cents }, or { error } with what to fix.
 export const parseAmount = (text) => {
   const match = /^(-?)(\d*)(?:[.,](\d*))?$/.exec(text.trim().replace(/^€\s*/, ''));

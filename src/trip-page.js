@@ -1,6 +1,8 @@
 import { describeCost } from './cost.js';
 import { el } from './dom.js';
-import { formatEuros } from './money.js';
+import { formatBalance, formatEuros } from './money.js';
+import { settle } from './settle.js';
+import { totalSpent, workOutBalances } from './split.js';
 import { formatDates } from './trip.js';
 
 const costRow = (cost, people, onOpen) => {
@@ -54,8 +56,78 @@ const costsSection = ({ trip, onAddCost, onOpenCost }) => {
   );
 };
 
-export const tripPage = ({ trip, onChange, onAddCost, onOpenCost }) =>
+const spentCard = (costs) =>
   el(
+    'p',
+    { class: 'card spent' },
+    el('span', { class: 'spent-label' }, 'Spent together'),
+    ' ',
+    el('strong', { class: 'spent-amount' }, formatEuros(totalSpent(costs))),
+  );
+
+const paymentRow = ({ from, to, cents }) =>
+  el(
+    'li',
+    { class: 'row' },
+    el('span', { class: 'row-text' }, el('strong', {}, from), el('span', { class: 'pays' }, ' pays '), el('strong', {}, to)),
+    ' ',
+    el('span', { class: 'row-amount' }, formatEuros(cents)),
+  );
+
+const settleSection = (payments) => {
+  const count = payments.length;
+  return el(
+    'section',
+    { class: 'section', 'aria-labelledby': 'settle-title' },
+    el('div', { class: 'section-header' }, el('h2', { id: 'settle-title' }, 'To settle up')),
+    ...(count === 0
+      ? [el('p', { class: 'card nothing' }, 'Nothing to settle.')]
+      : [
+          el('ul', { class: 'card rows', 'aria-labelledby': 'settle-title' }, ...payments.map(paymentRow)),
+          el('p', { class: 'field-note' }, count === 1 ? '1 payment settles everything.' : `${count} payments settle everything.`),
+        ]),
+  );
+};
+
+const balanceState = (balance) => {
+  if (balance === 0) return { class: 'balance' };
+  return balance > 0 ? { class: 'balance gets-back', word: 'gets back' } : { class: 'balance owes', word: 'owes' };
+};
+
+const balanceRow = ({ name, paid, share, balance }) => {
+  const state = balanceState(balance);
+  return el(
+    'li',
+    { class: 'row' },
+    el('span', { class: 'initial', 'aria-hidden': 'true' }, [...name][0].toUpperCase()),
+    el(
+      'span',
+      { class: 'row-text' },
+      el('span', { class: 'row-title' }, name),
+      ' ',
+      el('span', { class: 'row-note' }, `Paid ${formatEuros(paid)} · share ${formatEuros(share)}`),
+    ),
+    ' ',
+    el(
+      'span',
+      { class: state.class },
+      el('span', { class: 'balance-amount' }, formatBalance(balance)),
+      ...(state.word ? [' ', el('span', { class: 'balance-word' }, state.word)] : []),
+    ),
+  );
+};
+
+const balancesSection = (balances) =>
+  el(
+    'section',
+    { class: 'section', 'aria-labelledby': 'balances-title' },
+    el('div', { class: 'section-header' }, el('h2', { id: 'balances-title' }, 'Balances')),
+    el('ul', { class: 'card rows', 'aria-labelledby': 'balances-title' }, ...balances.map(balanceRow)),
+  );
+
+export const tripPage = ({ trip, onChange, onAddCost, onOpenCost }) => {
+  const balances = workOutBalances(trip);
+  return el(
     'div',
     { class: 'wide' },
     el(
@@ -74,8 +146,15 @@ export const tripPage = ({ trip, onChange, onAddCost, onOpenCost }) =>
       { class: 'name-tags', 'aria-label': 'People' },
       ...trip.people.map((person) => el('li', { class: 'name-tag' }, person.name)),
     ),
-    costsSection({ trip, onAddCost, onOpenCost }),
+    ...(trip.costs.length ? [spentCard(trip.costs)] : []),
+    el(
+      'div',
+      { class: 'columns' },
+      costsSection({ trip, onAddCost, onOpenCost }),
+      el('div', {}, settleSection(settle(balances)), balancesSection(balances)),
+    ),
   );
+};
 
 export const unreadablePage = ({ onStart }) =>
   el(

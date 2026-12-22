@@ -518,3 +518,245 @@ for (const [device, width, height] of [
     await page.screenshot({ path });
   });
 }
+
+const balanceRows = (page) => page.getByRole('list', { name: 'Balances' }).getByRole('listitem');
+const paymentRows = (page) => page.getByRole('list', { name: 'To settle up' }).getByRole('listitem');
+const balanceOf = (page, name) => balanceRows(page).filter({ has: page.locator('.row-title', { hasText: name }) });
+const spent = (page) => page.locator('.spent');
+const nothing = (page) => page.getByText('Nothing to settle.');
+// "+€12.50" or "−€12.50" as whole cents.
+const toCents = (text) => (text.startsWith('−') ? -1 : 1) * Math.round(Number(text.replace(/[^\d.]/g, '')) * 100);
+const balanceCents = async (page) => (await page.locator('.balance-amount').allTextContents()).map(toCents);
+
+// The costs of the design's trip page.
+const DESIGN_COSTS = [
+  { what: 'Cabin', amount: '480', paidBy: 'Noor' },
+  GROCERIES,
+  { what: 'Fuel', amount: '63', paidBy: 'Daan', without: ['Noor'] },
+  { what: 'Dinner on Saturday', amount: '132', paidBy: 'Lotte' },
+  KAYAK,
+];
+const addDesignCosts = async (page) => {
+  for (const cost of DESIGN_COSTS) await addCost(page, cost);
+};
+
+test('balances: each person sees what they paid minus their share', async ({ page }, info) => {
+  await startTrip(page);
+  await shot(page, info, 'b01-1');
+  await addCost(page, { what: 'Bread', amount: '25', paidBy: 'Sam', without: ['Lotte', 'Daan'] });
+  await expect(page.locator('.balance-amount')).toHaveText(['+€12.50', '−€12.50', '€0.00', '€0.00']);
+  await shot(page, info, 'b01-2');
+});
+
+test('balances: a balance says owes or gets back, with paid and share', async ({ page }, info) => {
+  await startTrip(page);
+  await shot(page, info, 'b02-0');
+  await addDesignCosts(page);
+  await shot(page, info, 'b02-1');
+  await expect(balanceRows(page)).toHaveText([
+    /Sam\s*Paid €131\.40 · share €210\.60\s*−€79\.20\s*owes/,
+    /Noor\s*Paid €480\.00 · share €189\.60\s*\+€290\.40\s*gets back/,
+    /Lotte\s*Paid €132\.00 · share €210\.60\s*−€78\.60\s*owes/,
+    /Daan\s*Paid €63\.00 · share €195\.60\s*−€132\.60\s*owes/,
+  ]);
+  await shot(page, info, 'b02-2');
+});
+
+test('balances: a cost is split only among the people who joined it', async ({ page }, info) => {
+  await startTrip(page);
+  await shot(page, info, 'b03-0');
+  await addCost(page, { what: 'Museum', amount: '30', paidBy: 'Sam', without: ['Sam'] });
+  await shot(page, info, 'b03-1');
+  await expect(balanceRows(page)).toHaveText([
+    /Paid €30\.00 · share €0\.00\s*\+€30\.00/,
+    /Paid €0\.00 · share €10\.00\s*−€10\.00/,
+    /Paid €0\.00 · share €10\.00\s*−€10\.00/,
+    /Paid €0\.00 · share €10\.00\s*−€10\.00/,
+  ]);
+  await shot(page, info, 'b03-2');
+});
+
+test('balances: left-over cents go to who joined, in the order of the trip', async ({ page }, info) => {
+  await startTrip(page);
+  await shot(page, info, 'b04-0');
+  await addCost(page, { what: 'Ice', amount: '10', paidBy: 'Sam', without: ['Daan'] });
+  await shot(page, info, 'b04-1');
+  await expect(balanceRows(page)).toHaveText([/share €3\.34/, /share €3\.33/, /share €3\.33/, /share €0\.00/]);
+  await shot(page, info, 'b04-2');
+});
+
+test('balances: all balances add up to exactly zero', async ({ page }, info) => {
+  await startTrip(page);
+  await shot(page, info, 'b05-0');
+  await addCost(page, { what: 'Ice', amount: '10', paidBy: 'Sam', without: ['Daan'] });
+  await addCost(page, { what: 'Bread', amount: '0.05', paidBy: 'Noor', without: ['Sam'] });
+  await addCost(page, { what: 'Fuel', amount: '100.01', paidBy: 'Daan' });
+  await shot(page, info, 'b05-1');
+  const cents = await balanceCents(page);
+  expect(cents).toHaveLength(4);
+  expect(cents.reduce((total, value) => total + value, 0)).toBe(0);
+  await shot(page, info, 'b05-2');
+});
+
+test('balances: the page lists the fewest payments', async ({ page }, info) => {
+  // Paying the largest debt first would take 5 payments here; 4 are enough.
+  await startTrip(page, { ...TRIP, people: ['Sam', 'Noor', 'Lotte', 'Daan', 'Mila', 'Finn'] });
+  await shot(page, info, 'b06-0');
+  await addCost(page, { what: 'Cabin', amount: '6', paidBy: 'Sam', without: ['Sam', 'Noor', 'Mila', 'Finn'] });
+  await addCost(page, { what: 'Fuel', amount: '4', paidBy: 'Noor', without: ['Sam', 'Noor', 'Lotte', 'Daan'] });
+  await shot(page, info, 'b06-1');
+  await expect(paymentRows(page)).toHaveText([
+    /Lotte pays Sam\s*€3\.00/,
+    /Daan pays Sam\s*€3\.00/,
+    /Mila pays Noor\s*€2\.00/,
+    /Finn pays Noor\s*€2\.00/,
+  ]);
+  await shot(page, info, 'b06-2');
+});
+
+test('balances: the page says how many payments settle everything', async ({ page }, info) => {
+  await startTrip(page);
+  await shot(page, info, 'b07-0');
+  await addCost(page, { what: 'Bread', amount: '25', paidBy: 'Sam', without: ['Lotte', 'Daan'] });
+  await expect(page.getByText('1 payment settles everything.')).toBeVisible();
+  await shot(page, info, 'b07-1');
+  await addCost(page, { what: 'Fuel', amount: '40', paidBy: 'Daan' });
+  await expect(paymentRows(page)).toHaveCount(3);
+  await expect(page.getByText('3 payments settle everything.')).toBeVisible();
+  await shot(page, info, 'b07-2');
+});
+
+test('balances: after the listed payments every balance is zero', async ({ page }, info) => {
+  await startTrip(page);
+  await shot(page, info, 'b08-0');
+  await addDesignCosts(page);
+  await expect(paymentRows(page)).toHaveText([/Daan pays Noor\s*€132\.60/, /Sam pays Noor\s*€79\.20/, /Lotte pays Noor\s*€78\.60/]);
+  await shot(page, info, 'b08-1');
+  // Each payment entered as a cost: who pays it, for the one who receives it.
+  for (const [from, amount] of [['Daan', '132.60'], ['Sam', '79.20'], ['Lotte', '78.60']]) {
+    const others = FRIENDS.filter((friend) => friend !== 'Noor');
+    await addCost(page, { what: `${from} paid back`, amount, paidBy: from, without: others });
+  }
+  await expect(page.locator('.balance-amount')).toHaveText(['€0.00', '€0.00', '€0.00', '€0.00']);
+  await expect(nothing(page)).toBeVisible();
+  await shot(page, info, 'b08-2');
+});
+
+test('balances: with nothing owed the page says Nothing to settle', async ({ page }, info) => {
+  await startTrip(page);
+  await expect(nothing(page)).toBeVisible();
+  await shot(page, info, 'b09-1');
+  await addCost(page, { what: 'Coffee', amount: '4', paidBy: 'Sam', without: ['Noor', 'Lotte', 'Daan'] });
+  await expect(page.locator('.balance-amount')).toHaveText(['€0.00', '€0.00', '€0.00', '€0.00']);
+  await expect(nothing(page)).toBeVisible();
+  await expect(paymentRows(page)).toHaveCount(0);
+  await shot(page, info, 'b09-2');
+});
+
+test('balances: the page shows what the group spent together', async ({ page }, info) => {
+  await startTrip(page);
+  await expect(spent(page)).toHaveCount(0);
+  await shot(page, info, 'b10-1');
+  await addCost(page, GROCERIES);
+  await expect(spent(page)).toHaveText('Spent together €86.40');
+  await shot(page, info, 'b10-2');
+  await addCost(page, KAYAK);
+  await expect(spent(page)).toHaveText('Spent together €131.40');
+  await shot(page, info, 'b10-3');
+});
+
+test('balances: everything follows a change of a cost or the trip right away', async ({ page }, info) => {
+  await startTrip(page);
+  await shot(page, info, 'b11-0');
+  await addCost(page, { what: 'Bread', amount: '20', paidBy: 'Sam' });
+  await expect(spent(page)).toHaveText('Spent together €20.00');
+  await shot(page, info, 'b11-1');
+  await costRows(page).getByRole('button').click();
+  await fillCost(page, { amount: '40' });
+  await button(page, 'Save').click();
+  await expect(spent(page)).toHaveText('Spent together €40.00');
+  await expect(page.locator('.balance-amount')).toHaveText(['+€30.00', '−€10.00', '−€10.00', '−€10.00']);
+  await expect(paymentRows(page)).toContainText(['€10.00', '€10.00', '€10.00']);
+  await shot(page, info, 'b11-2');
+  await button(page, 'Change trip').click();
+  await person(page, 2).fill('Nora');
+  await button(page, 'Save').click();
+  await expect(balanceOf(page, 'Nora')).toContainText('−€10.00');
+  await expect(paymentRows(page).filter({ hasText: 'Nora pays Sam' })).toHaveCount(1);
+  await shot(page, info, 'b11-3');
+  await costRows(page).getByRole('button').click();
+  await button(page, 'Remove cost').click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Remove', exact: true }).click();
+  await expect(spent(page)).toHaveCount(0);
+  await expect(nothing(page)).toBeVisible();
+  await expect(page.locator('.balance-amount')).toHaveText(['€0.00', '€0.00', '€0.00', '€0.00']);
+  await shot(page, info, 'b11-4');
+});
+
+test('balances: 8 people and 100 costs still follow a change at once', async ({ page }, info) => {
+  const people = ['Sam', 'Noor', 'Lotte', 'Daan', 'Mila', 'Finn', 'Tess', 'Bram'];
+  await startTrip(page, { ...TRIP, people });
+  await shot(page, info, 'b12-0');
+  await page.evaluate(() => {
+    const trip = JSON.parse(localStorage.getItem('trip'));
+    trip.costs = Array.from({ length: 100 }, (_, index) => ({
+      id: index + 1,
+      what: `Cost ${index + 1}`,
+      cents: 1000 + index * 137,
+      paidBy: trip.people[index % 3].id,
+      joined: trip.people.map((one) => one.id),
+    }));
+    localStorage.setItem('trip', JSON.stringify(trip));
+  });
+  await page.reload();
+  await expect(costRows(page)).toHaveCount(100);
+  await expect(spent(page)).toHaveText('Spent together €7781.50');
+  await shot(page, info, 'b12-1');
+  await costRows(page).first().getByRole('button').click();
+  await fillCost(page, { amount: '500' });
+  // From the tap on Save until the page shows the new total, measured in the page.
+  const took = await page.evaluate(async () => {
+    const save = [...document.querySelectorAll('button')].find((one) => one.textContent === 'Save');
+    const from = performance.now();
+    save.click();
+    while (!document.querySelector('.spent')?.textContent.includes('€8271.50')) {
+      await new Promise((done) => requestAnimationFrame(done));
+    }
+    document.body.getBoundingClientRect();
+    return performance.now() - from;
+  });
+  console.log(`Followed the change in ${Math.round(took)} ms`);
+  expect(took).toBeLessThan(500);
+  await expect(paymentRows(page)).not.toHaveCount(0);
+  await shot(page, info, 'b12-2');
+});
+
+for (const [device, width, height] of [
+  ['phone', 390, 844],
+  ['laptop', 1280, 800],
+]) {
+  test(`balances: the new parts look like the design on a ${device}`, async ({ page }, info) => {
+    const fits = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    const box = (name) => page.getByRole('heading', { level: 2, name }).boundingBox();
+    await page.setViewportSize({ width, height });
+    await startTrip(page);
+    await expect(nothing(page)).toBeVisible();
+    await fits();
+    await shot(page, info, `b13-${device}-1`);
+    await addDesignCosts(page);
+    await expect(page.locator('.balance.owes').first()).toHaveCSS('color', 'rgb(180, 69, 44)');
+    await expect(page.locator('.balance.gets-back')).toHaveCSS('color', 'rgb(15, 107, 92)');
+    await expect(page.locator('.balance-amount').first()).toHaveCSS('font-variant-numeric', 'tabular-nums');
+    const [costs, settleUp, balances] = [await box('Costs'), await box('To settle up'), await box('Balances')];
+    expect(balances.y).toBeGreaterThan(settleUp.y);
+    if (device === 'laptop') {
+      expect(settleUp.x).toBeGreaterThan(costs.x + 300);
+      expect(balances.x).toBeCloseTo(settleUp.x, 0);
+    } else {
+      expect(settleUp.x).toBeCloseTo(costs.x, 0);
+      expect(settleUp.y).toBeGreaterThan(costs.y);
+    }
+    await fits();
+    await shot(page, info, `b13-${device}-2`);
+  });
+}
