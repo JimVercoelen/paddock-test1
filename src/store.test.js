@@ -10,7 +10,7 @@ const trip = {
     { id: 2, name: 'Noor' },
     { id: 3, name: 'Lotte' },
   ],
-  costs: [],
+  costs: [{ id: 1, what: 'Cabin', cents: 48000, paidBy: 2, joined: [1, 3] }],
 };
 
 let kept;
@@ -34,6 +34,12 @@ test('a saved trip comes back the same', () => {
   expect(loadTrip()).toEqual({ status: 'kept', trip });
 });
 
+test('a trip kept before it had costs still opens', () => {
+  const before = { ...trip, costs: [] };
+  saveTrip(before);
+  expect(loadTrip()).toEqual({ status: 'kept', trip: before });
+});
+
 test.each([
   ['nothing', ''],
   ['broken text', '{"name":'],
@@ -43,6 +49,8 @@ test.each([
   ['a rule broken', JSON.stringify({ ...trip, end: '2026-12-10' })],
   ['two people with one id', JSON.stringify({ ...trip, people: trip.people.map((p) => ({ ...p, id: 1 })) })],
   ['no costs list', JSON.stringify({ ...trip, costs: undefined })],
+  ['a cost without a description', JSON.stringify({ ...trip, costs: [{ ...trip.costs[0], what: undefined }] })],
+  ['a cost of someone unknown', JSON.stringify({ ...trip, costs: [{ ...trip.costs[0], paidBy: 9 }] })],
 ])('a kept trip with %s is unreadable', (_, text) => {
   kept.set(TRIP_KEY, text);
   expect(loadTrip()).toEqual({ status: 'unreadable' });

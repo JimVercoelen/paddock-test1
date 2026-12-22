@@ -1,17 +1,7 @@
+import { countCosts } from './cost.js';
 import { el } from './dom.js';
+import { markInvalid, message, showMessage } from './fields.js';
 import { MAX_PEOPLE, MIN_PEOPLE, checkTrip, formatDay, isValid } from './trip.js';
-
-const message = (id) => el('p', { id, class: 'field-error', hidden: true });
-
-const showMessage = (node, text) => {
-  node.textContent = text ?? '';
-  node.hidden = !text;
-};
-
-const markInvalid = (input, invalid) => {
-  if (invalid) input.setAttribute('aria-invalid', 'true');
-  else input.removeAttribute('aria-invalid');
-};
 
 const dateField = (id, label, value) => {
   const input = el('input', {
@@ -39,7 +29,7 @@ const dateField = (id, label, value) => {
   return { input, element };
 };
 
-// The trip form, filled in when it gets a trip. onSave gets the draft and returns false when it couldn't be kept.
+// The trip form, filled in when it gets a trip. onSave gets the draft and returns a message when it couldn't be saved.
 export const tripForm = ({ trip, onSave, onCancel }) => {
   let refused = false;
   let rowCount = 0;
@@ -89,7 +79,7 @@ export const tripForm = ({ trip, onSave, onCancel }) => {
       const label = `Person ${index + 1}`;
       row.input.setAttribute('aria-label', label);
       row.remove.setAttribute('aria-label', `Remove ${row.input.value.trim() || label.toLowerCase()}`);
-      row.remove.disabled = rows.length <= MIN_PEOPLE;
+      row.remove.disabled = row.costCount > 0 || rows.length <= MIN_PEOPLE;
     });
     addButton.disabled = rows.length >= MAX_PEOPLE;
     if (refused) showErrors(checkTrip(readDraft()));
@@ -106,18 +96,32 @@ export const tripForm = ({ trip, onSave, onCancel }) => {
   const appendRow = (person) => {
     rowCount += 1;
     const errorId = `person-${rowCount}-error`;
+    const noteId = `person-${rowCount}-costs`;
+    const costCount = person ? countCosts(trip.costs, person.id) : 0;
     const input = el('input', {
       class: 'input',
       type: 'text',
       placeholder: 'Name',
       autocomplete: 'off',
       required: true,
-      'aria-describedby': errorId,
+      'aria-describedby': costCount ? `${errorId} ${noteId}` : errorId,
     });
     input.value = person?.name ?? '';
-    const row = { id: person?.id, input, error: message(errorId) };
-    row.remove = el('button', { class: 'button remove', type: 'button', click: () => removePerson(row) }, '×');
+    const row = { id: person?.id, costCount, input, error: message(errorId) };
+    row.remove = el(
+      'button',
+      {
+        class: 'button remove',
+        type: 'button',
+        'aria-describedby': costCount ? noteId : undefined,
+        click: () => removePerson(row),
+      },
+      '×',
+    );
     row.element = el('li', {}, el('div', { class: 'person' }, input, row.remove), row.error);
+    if (costCount) {
+      row.element.append(el('p', { id: noteId, class: 'field-note' }, `In ${costCount} ${costCount === 1 ? 'cost' : 'costs'}`));
+    }
     rows.push(row);
     people.append(row.element);
     return row;
@@ -140,9 +144,7 @@ export const tripForm = ({ trip, onSave, onCancel }) => {
     refused = !isValid(errors);
     showErrors(errors);
     if (refused) form.querySelector('[aria-invalid]')?.focus();
-    else if (!onSave(draft)) {
-      saveError.textContent = "This browser couldn't keep the trip. Allow it to store data for this page, then try again.";
-    }
+    else saveError.textContent = onSave(draft) ?? '';
   };
 
   const kept = trip?.people ?? Array.from({ length: MIN_PEOPLE });

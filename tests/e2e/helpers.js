@@ -33,3 +33,22 @@ export const startTrip = async (page, trip = TRIP) => {
 };
 
 export const names = (page) => page.getByRole('list', { name: 'People' }).getByRole('listitem');
+
+export const costRows = (page) => page.getByRole('list', { name: 'Costs' }).getByRole('listitem');
+export const payer = (page, name) => page.getByRole('group', { name: 'Who paid?' }).getByRole('radio', { name, exact: true });
+export const joiner = (page, name) => page.getByRole('group', { name: /^Who joined\?/ }).getByRole('checkbox', { name, exact: true });
+
+// Fills the open cost form. `without` takes people out of the cost.
+export const fillCost = async (page, { what, amount, paidBy, without = [] }) => {
+  if (what !== undefined) await page.getByLabel('What was it?').fill(what);
+  if (amount !== undefined) await page.getByLabel('Amount').fill(amount);
+  if (paidBy) await payer(page, paidBy).check();
+  for (const friend of without) await joiner(page, friend).uncheck();
+};
+
+export const addCost = async (page, cost) => {
+  await page.getByRole('button', { name: 'Add a cost', exact: true }).click();
+  await fillCost(page, cost);
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(costRows(page).filter({ hasText: cost.what })).toHaveCount(1);
+};

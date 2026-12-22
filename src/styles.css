@@ -8,6 +8,7 @@
   --field-line: #cfc9bc;
   --tag: #ebe7de;
   --green: #0f6b5c;
+  --green-tint: #e1efea;
   --red: #b4452c;
   --radius: 10px;
   --card-radius: 14px;
@@ -40,6 +41,14 @@ h1 {
   font-size: 26px;
   line-height: 1.2;
   letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+h2,
+h3 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.3;
   overflow-wrap: anywhere;
 }
 
@@ -102,6 +111,12 @@ ul {
   color: #ffffff;
 }
 
+.button.danger {
+  background: var(--red);
+  border-color: var(--red);
+  color: #ffffff;
+}
+
 .button:disabled {
   background: var(--paper);
   border-color: var(--line);
@@ -158,6 +173,12 @@ ul {
   color: var(--red);
   font-size: 14px;
   overflow-wrap: anywhere;
+}
+
+.field-note {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 14px;
 }
 
 .save-error {
@@ -256,6 +277,129 @@ fieldset {
   margin-top: 24px;
 }
 
+.amount-field {
+  position: relative;
+}
+
+.amount-field > span {
+  position: absolute;
+  inset: 0 auto 0 13px;
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.amount-field .input {
+  padding-left: 28px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 6px 14px;
+  background: var(--card);
+  border: 1px solid var(--field-line);
+  border-radius: 22px;
+  cursor: pointer;
+}
+
+.pill span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pill input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: var(--card) center / 100% no-repeat;
+  border: 1px solid var(--placeholder);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.pill input[type='radio'] {
+  border-radius: 50%;
+}
+
+.pill input:checked {
+  background-color: var(--green);
+  border-color: var(--green);
+}
+
+.pill input[type='radio']:checked {
+  background-image: radial-gradient(circle, #ffffff 0 3px, transparent 3.5px);
+}
+
+.pill input[type='checkbox']:checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.7 2.7L12 5.5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.pill:has(input:checked) {
+  background: var(--green-tint);
+  border-color: var(--green);
+  font-weight: 600;
+}
+
+.pill:has(input[aria-invalid]) {
+  border-color: var(--red);
+}
+
+.pill input:focus-visible {
+  outline: none;
+}
+
+.pill:has(input:focus-visible) {
+  outline: 2px solid var(--green);
+  outline-offset: 1px;
+}
+
+.trip-name {
+  overflow-wrap: anywhere;
+}
+
+.button.remove-cost {
+  margin-right: auto;
+  padding: 0 1px;
+  background: none;
+  border-color: transparent;
+  color: var(--red);
+}
+
+.question {
+  width: calc(100% - 32px);
+  max-width: 420px;
+  margin: min(180px, 20vh) auto auto;
+  padding: 20px;
+  background: var(--card);
+  color: var(--ink);
+  border: 0;
+  border-radius: var(--card-radius);
+  box-shadow: 0 12px 32px rgb(31 42 46 / 25%);
+}
+
+.question::backdrop {
+  background: rgb(31 42 46 / 45%);
+}
+
+.question h2 {
+  font-size: 20px;
+}
+
 .trip-header {
   display: flex;
   align-items: flex-start;
@@ -283,6 +427,85 @@ fieldset {
   overflow-wrap: anywhere;
 }
 
+.section {
+  margin-top: 24px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+}
+
+.section > .card {
+  margin-top: 10px;
+}
+
+.card.rows {
+  padding: 0;
+  overflow: hidden;
+}
+
+.rows > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 13px 16px;
+  background: none;
+  color: inherit;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.row:hover {
+  background: var(--paper);
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: -2px;
+  border-radius: var(--card-radius);
+}
+
+.row-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.row-title,
+.row-note {
+  display: block;
+}
+
+.row-title,
+.row-amount {
+  font-weight: 600;
+}
+
+.row-note {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.row-amount {
+  margin-left: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.row-arrow {
+  margin-left: 12px;
+  color: var(--placeholder);
+}
+
 .empty-message {
   margin-top: 48px;
   padding: 40px 24px;
@@ -291,6 +514,10 @@ fieldset {
 
 .empty-message h1 {
   font-size: 22px;
+}
+
+.section > .empty-message {
+  padding: 32px 24px;
 }
 
 .empty-message .button {
