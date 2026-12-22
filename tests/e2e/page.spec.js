@@ -3,19 +3,21 @@ import {
   FRIENDS,
   TRIP,
   addCost,
+  balanceRows,
+  button,
   costRows,
   fillCost,
   fillTrip,
+  heading,
   joiner,
   names,
   payer,
+  paymentRows,
   person,
   shot,
   startTrip,
 } from './helpers.js';
 
-const heading = (page, name) => page.getByRole('heading', { level: 1, name, exact: true });
-const button = (page, name) => page.getByRole('button', { name, exact: true });
 const kept = (page) => page.evaluate(() => localStorage.getItem('trip'));
 
 test('with no trip kept the page shows the trip form', async ({ page }, info) => {
@@ -519,8 +521,6 @@ for (const [device, width, height] of [
   });
 }
 
-const balanceRows = (page) => page.getByRole('list', { name: 'Balances' }).getByRole('listitem');
-const paymentRows = (page) => page.getByRole('list', { name: 'To settle up' }).getByRole('listitem');
 const balanceOf = (page, name) => balanceRows(page).filter({ has: page.locator('.row-title', { hasText: name }) });
 const spent = (page) => page.locator('.spent');
 const nothing = (page) => page.getByText('Nothing to settle.');
