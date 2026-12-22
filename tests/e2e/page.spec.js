@@ -1,5 +1,18 @@
 import { expect, test } from '@playwright/test';
-import { FRIENDS, TRIP, fillTrip, names, person, shot, startTrip } from './helpers.js';
+import {
+  FRIENDS,
+  TRIP,
+  addCost,
+  costRows,
+  fillCost,
+  fillTrip,
+  joiner,
+  names,
+  payer,
+  person,
+  shot,
+  startTrip,
+} from './helpers.js';
 
 const heading = (page, name) => page.getByRole('heading', { level: 1, name, exact: true });
 const button = (page, name) => page.getByRole('button', { name, exact: true });
@@ -226,5 +239,282 @@ for (const [device, width, height] of [
     await page.reload();
     await fits();
     await shot(page, info, `13-${device}-unreadable`);
+  });
+}
+
+const GROCERIES = { what: 'Groceries', amount: '86.40', paidBy: 'Sam' };
+const KAYAK = { what: 'Kayak rental', amount: '45.00', paidBy: 'Sam', without: ['Daan'] };
+const costTitle = (page, name) => heading(page, name);
+const keptCosts = async (page) => JSON.parse(await kept(page)).costs;
+
+test('costs: Add a cost opens the cost form', async ({ page }, info) => {
+  await startTrip(page);
+  await shot(page, info, 'c01-1');
+  await button(page, 'Add a cost').click();
+  await expect(costTitle(page, 'Add a cost')).toBeVisible();
+  await expect(page.getByLabel('What was it?')).toHaveValue('');
+  await expect(page.getByLabel('Amount')).toHaveValue('');
+  for (const friend of FRIENDS) {
+    await expect(payer(page, friend)).not.toBeChecked();
+    await expect(joiner(page, friend)).toBeChecked();
+  }
+  await shot(page, info, 'c01-2');
+});
+
+test('costs: a cost needs a description, an amount, a payer and a joiner', async ({ page }, info) => {
+  await startTrip(page);
+  await button(page, 'Add a cost').click();
+  for (const friend of FRIENDS) await joiner(page, friend).uncheck();
+  await shot(page, info, 'c02-1');
+  await button(page, 'Save').click();
+  for (const text of ['Say what it was.', 'Type the amount, like 12.50.', 'Pick who paid.', 'Pick at least one person who joined.']) {
+    await expect(page.getByText(text)).toBeVisible();
+  }
+  await shot(page, info, 'c02-2');
+  await fillCost(page, { what: 'Fuel', amount: '0', paidBy: 'Daan' });
+  await joiner(page, 'Sam').check();
+  await button(page, 'Save').click();
+  await expect(page.getByText('The amount must be more than €0.00.')).toBeVisible();
+  expect(await keptCosts(page)).toEqual([]);
+  await shot(page, info, 'c02-3');
+  await page.getByLabel('Amount').fill('1000000');
+  await button(page, 'Save').click();
+  await expect(page.getByText('The amount can be at most €999999.99.')).toBeVisible();
+  expect(await keptCosts(page)).toEqual([]);
+  await shot(page, info, 'c02-4');
+});
+
+test('costs: the amount takes two decimals with a comma or a point', async ({ page }, info) => {
+  await startTrip(page);
+  await button(page, 'Add a cost').click();
+  await fillCost(page, { what: 'Bread', amount: '12.345', paidBy: 'Noor' });
+  await button(page, 'Save').click();
+  await expect(page.getByLabel('Amount')).toHaveAccessibleDescription('Use at most two decimals, like 12.35.');
+  expect(await keptCosts(page)).toEqual([]);
+  await shot(page, info, 'c03-1');
+  await page.getByLabel('Amount').fill('12,5');
+  await shot(page, info, 'c03-2');
+  await button(page, 'Save').click();
+  await expect(costRows(page).filter({ hasText: 'Bread' })).toContainText('€12.50');
+  await shot(page, info, 'c03-3');
+  await addCost(page, { what: 'Ice', amount: '3.75', paidBy: 'Noor' });
+  await expect(costRows(page).filter({ hasText: 'Ice' })).toContainText('€3.75');
+  await shot(page, info, 'c03-4');
+});
+
+test('costs: the payer does not have to join', async ({ page }, info) => {
+  await startTrip(page);
+  await button(page, 'Add a cost').click();
+  await fillCost(page, { what: 'Museum', amount: '30', paidBy: 'Sam', without: ['Sam'] });
+  await expect(joiner(page, 'Sam')).not.toBeChecked();
+  await shot(page, info, 'c04-1');
+  await button(page, 'Save').click();
+  await expect(costRows(page)).toContainText(['Sam paid · Noor, Lotte, Daan']);
+  await shot(page, info, 'c04-2');
+});
+
+test('costs: a refused save says at the field what to fix', async ({ page }, info) => {
+  await startTrip(page);
+  await button(page, 'Add a cost').click();
+  await shot(page, info, 'c05-1');
+  await button(page, 'Save').click();
+  await expect(page.getByLabel('What was it?')).toHaveAccessibleDescription('Say what it was.');
+  await expect(page.getByLabel('What was it?')).toBeFocused();
+  await expect(page.getByLabel('Amount')).toHaveAccessibleDescription('Type the amount, like 12.50.');
+  await expect(page.getByRole('group', { name: 'Who paid?' })).toHaveAccessibleDescription('Pick who paid.');
+  await expect(costTitle(page, 'Add a cost')).toBeVisible();
+  await shot(page, info, 'c05-2');
+  await fillCost(page, { what: 'Fuel', amount: '63', paidBy: 'Daan' });
+  for (const text of ['Say what it was.', 'Type the amount, like 12.50.', 'Pick who paid.']) {
+    await expect(page.getByText(text)).toBeHidden();
+  }
+  await shot(page, info, 'c05-3');
+});
+
+test('costs: the page lists every cost', async ({ page }, info) => {
+  await startTrip(page);
+  await addCost(page, GROCERIES);
+  await shot(page, info, 'c06-1');
+  await addCost(page, KAYAK);
+  await expect(costRows(page)).toHaveCount(2);
+  await expect(costRows(page).nth(0)).toContainText('Groceries Sam paid · everyone €86.40');
+  await expect(costRows(page).nth(1)).toContainText('Kayak rental Sam paid · Sam, Noor, Lotte €45.00');
+  await shot(page, info, 'c06-2');
+});
+
+test('costs: with no costs the page says so and offers to add one', async ({ page }, info) => {
+  await startTrip(page);
+  await expect(page.getByRole('heading', { name: 'No costs yet' })).toBeVisible();
+  await expect(button(page, 'Add a cost')).toBeVisible();
+  await shot(page, info, 'c07-1');
+  await button(page, 'Add a cost').click();
+  await expect(costTitle(page, 'Add a cost')).toBeVisible();
+  await shot(page, info, 'c07-2');
+});
+
+test('costs: tapping a cost opens it filled in', async ({ page }, info) => {
+  await startTrip(page);
+  await addCost(page, KAYAK);
+  await shot(page, info, 'c08-1');
+  await costRows(page).getByRole('button').click();
+  await expect(costTitle(page, 'Change cost')).toBeVisible();
+  await expect(page.getByLabel('What was it?')).toHaveValue('Kayak rental');
+  await expect(page.getByLabel('Amount')).toHaveValue('45.00');
+  await expect(payer(page, 'Sam')).toBeChecked();
+  await expect(joiner(page, 'Daan')).not.toBeChecked();
+  await expect(joiner(page, 'Lotte')).toBeChecked();
+  await shot(page, info, 'c08-2');
+  await fillCost(page, { what: 'Canoe rental', amount: '60' });
+  await button(page, 'Save').click();
+  await expect(costRows(page)).toHaveText([/Canoe rental.*€60\.00/]);
+  await shot(page, info, 'c08-3');
+});
+
+test('costs: a cost is removed only after confirming', async ({ page, context }, info) => {
+  await startTrip(page);
+  await addCost(page, KAYAK);
+  await costRows(page).getByRole('button').click();
+  await shot(page, info, 'c09-1');
+  await button(page, 'Remove cost').click();
+  const question = page.getByRole('dialog', { name: 'Remove Kayak rental?' });
+  await expect(question).toContainText('€45.00, paid by Sam.');
+  await shot(page, info, 'c09-2');
+  await question.getByRole('button', { name: 'Keep it' }).click();
+  await expect(question).toBeHidden();
+  expect(await keptCosts(page)).toHaveLength(1);
+  await shot(page, info, 'c09-3');
+  await button(page, 'Remove cost').click();
+  await question.getByRole('button', { name: 'Remove', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'No costs yet' })).toBeVisible();
+  expect(await keptCosts(page)).toEqual([]);
+  await shot(page, info, 'c09-4');
+  // Removed in another tab while this one has the cost open.
+  await addCost(page, GROCERIES);
+  await costRows(page).getByRole('button').click();
+  const other = await context.newPage();
+  await other.goto('/');
+  await costRows(other).getByRole('button').click();
+  await button(other, 'Remove cost').click();
+  await other.getByRole('dialog').getByRole('button', { name: 'Remove', exact: true }).click();
+  await shot(other, info, 'c09-5');
+  await other.close();
+  await button(page, 'Save').click();
+  await expect(page.getByText('This cost was removed in another tab.')).toBeVisible();
+  expect(await keptCosts(page)).toEqual([]);
+  await shot(page, info, 'c09-6');
+});
+
+test('costs: reloading or reopening shows the same costs', async ({ page, context }, info) => {
+  const same = [/Groceries.*Sam paid · everyone.*€86\.40/, /Kayak rental.*Sam, Noor, Lotte.*€45\.00/];
+  await startTrip(page);
+  await addCost(page, GROCERIES);
+  await addCost(page, KAYAK);
+  await shot(page, info, 'c10-1');
+  await page.reload();
+  await expect(costRows(page)).toHaveText(same);
+  await shot(page, info, 'c10-2');
+  await page.close();
+  const again = await context.newPage();
+  await again.setViewportSize({ width: 1100, height: 800 });
+  await again.goto('/');
+  await expect(costRows(again)).toHaveText(same);
+  await shot(again, info, 'c10-3');
+});
+
+test('costs: a person in a cost cannot be removed', async ({ page, context }, info) => {
+  await startTrip(page);
+  await button(page, 'Add a cost').click();
+  await fillCost(page, { what: 'Museum', amount: '20', paidBy: 'Sam', without: ['Sam', 'Lotte', 'Daan'] });
+  await button(page, 'Save').click();
+  await shot(page, info, 'c11-1');
+  await button(page, 'Change trip').click();
+  // Sam only paid, Noor only joined.
+  await expect(button(page, 'Remove Sam')).toBeDisabled();
+  await expect(button(page, 'Remove Noor')).toBeDisabled();
+  await expect(button(page, 'Remove Lotte')).toBeEnabled();
+  await expect(button(page, 'Remove Daan')).toBeEnabled();
+  await shot(page, info, 'c11-2');
+  // Put in a cost in another tab while this form is open.
+  const other = await context.newPage();
+  await other.goto('/');
+  await addCost(other, { what: 'Ice', amount: '4', paidBy: 'Daan' });
+  await shot(other, info, 'c11-3');
+  await other.close();
+  await button(page, 'Remove Daan').click();
+  await button(page, 'Save').click();
+  await expect(page.getByText("Daan was put in a cost in another tab and can't be removed.")).toBeVisible();
+  expect(JSON.parse(await kept(page)).people).toHaveLength(4);
+  await shot(page, info, 'c11-4');
+});
+
+test('costs: the trip form says how many costs each person is in', async ({ page }, info) => {
+  await startTrip(page);
+  await addCost(page, GROCERIES);
+  await addCost(page, KAYAK);
+  await addCost(page, { what: 'Museum', amount: '20', paidBy: 'Noor', without: ['Sam', 'Lotte', 'Daan'] });
+  await shot(page, info, 'c12-1');
+  await button(page, 'Change trip').click();
+  await expect(person(page, 1)).toHaveAccessibleDescription('In 2 costs');
+  await expect(person(page, 2)).toHaveAccessibleDescription('In 3 costs');
+  await expect(person(page, 3)).toHaveAccessibleDescription('In 2 costs');
+  await expect(person(page, 4)).toHaveAccessibleDescription('In 1 cost');
+  await shot(page, info, 'c12-2');
+});
+
+test('costs: typed text is shown as text and never runs', async ({ page }, info) => {
+  const code = '<img src=x onerror="window.ran=true">';
+  const dialogs = [];
+  page.on('dialog', (dialog) => dialogs.push(dialog.message()));
+  await startTrip(page);
+  await button(page, 'Add a cost').click();
+  await fillCost(page, { what: code, amount: '5', paidBy: 'Sam' });
+  await shot(page, info, 'c13-1');
+  await button(page, 'Save').click();
+  await expect(costRows(page)).toContainText([code]);
+  await expect(page.locator('#app img')).toHaveCount(0);
+  await shot(page, info, 'c13-2');
+  await costRows(page).getByRole('button').click();
+  await expect(page.getByLabel('What was it?')).toHaveValue(code);
+  await button(page, 'Remove cost').click();
+  await expect(page.getByRole('dialog')).toContainText(`Remove ${code}?`);
+  await expect(page.locator('#app img')).toHaveCount(0);
+  await shot(page, info, 'c13-3');
+  expect(await page.evaluate(() => window.ran)).toBeUndefined();
+  expect(dialogs).toEqual([]);
+});
+
+for (const [device, width, height] of [
+  ['phone', 390, 844],
+  ['laptop', 1100, 800],
+]) {
+  test(`costs: the list, the form and the remove question look like the design on a ${device}`, async ({ page }, info) => {
+    const fits = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await page.setViewportSize({ width, height });
+    await startTrip(page);
+    await expect(button(page, 'Add a cost')).toHaveCSS('background-color', 'rgb(15, 107, 92)');
+    await fits();
+    await shot(page, info, `c14-${device}-1`);
+    await button(page, 'Add a cost').click();
+    await fits();
+    await shot(page, info, `c14-${device}-2`);
+    await button(page, 'Save').click();
+    await expect(page.getByText('Say what it was.')).toHaveCSS('color', 'rgb(180, 69, 44)');
+    await fits();
+    await shot(page, info, `c14-${device}-3`);
+    await fillCost(page, KAYAK);
+    await button(page, 'Save').click();
+    await addCost(page, GROCERIES);
+    await expect(page.locator('.row-amount').first()).toHaveCSS('font-variant-numeric', 'tabular-nums');
+    await fits();
+    await shot(page, info, `c14-${device}-4`);
+    await costRows(page).first().getByRole('button').click();
+    await fits();
+    await shot(page, info, `c14-${device}-5`);
+    await button(page, 'Remove cost').click();
+    await expect(page.getByRole('dialog').getByRole('button', { name: 'Remove', exact: true })).toHaveCSS('background-color', 'rgb(180, 69, 44)');
+    await fits();
+    // The visible screen, not the whole page: the question sits over it.
+    const path = process.env.SHOTS_DIR ? `${process.env.SHOTS_DIR}/c14-${device}-6.png` : info.outputPath('c14-6.png');
+    await page.screenshot({ path });
   });
 }
