@@ -1,3 +1,4 @@
+// Starts the page: opens the kept trip, switches between the trip page and its forms, and saves every change.
 import { costForm } from './cost-form.js';
 import { costConflict, peopleConflict, putCost, removeCost } from './cost.js';
 import { TRIP_KEY, loadTrip, saveTrip } from './store.js';
