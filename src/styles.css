@@ -181,6 +181,10 @@ ul {
   font-size: 14px;
 }
 
+.card + .field-note {
+  margin: 12px 2px 0;
+}
+
 .save-error {
   margin-top: 16px;
 }
@@ -462,10 +466,13 @@ fieldset {
   border: 0;
   font: inherit;
   text-align: left;
+}
+
+button.row {
   cursor: pointer;
 }
 
-.row:hover {
+button.row:hover {
   background: var(--paper);
 }
 
@@ -506,6 +513,82 @@ fieldset {
   color: var(--placeholder);
 }
 
+.spent {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.spent-label,
+.pays,
+.nothing,
+.balance {
+  color: var(--muted);
+}
+
+.spent-amount {
+  font-size: 20px;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.nothing {
+  padding: 32px 24px;
+  text-align: center;
+}
+
+.initial {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-right: 12px;
+  background: var(--tag);
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.balance {
+  flex: none;
+  margin-left: 12px;
+  text-align: right;
+}
+
+.balance-amount,
+.balance-word {
+  display: block;
+}
+
+.balance-amount {
+  font-variant-numeric: tabular-nums;
+}
+
+.balance-word {
+  font-size: 13px;
+}
+
+.gets-back {
+  color: var(--green);
+}
+
+.owes {
+  color: var(--red);
+}
+
+.gets-back .balance-amount,
+.owes .balance-amount {
+  font-weight: 600;
+}
+
+.columns > * {
+  min-width: 0;
+}
+
 .empty-message {
   margin-top: 48px;
   padding: 40px 24px;
@@ -535,5 +618,14 @@ fieldset {
 
   .form-card {
     padding: 28px;
+  }
+}
+
+@media (min-width: 860px) {
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
+    align-items: start;
+    gap: 32px;
   }
 }

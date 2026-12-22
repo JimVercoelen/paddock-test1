@@ -1,4 +1,5 @@
 import { formatEuros, isAmount, parseAmount } from './money.js';
+import { splitEqually } from './split.js';
 import { cleanText } from './text.js';
 
 // Returns a message per field that breaks a rule, and {} when the cost can be saved.
@@ -73,7 +74,7 @@ export const describeCost = (cost, people) => {
 
 export const describeShare = (cents, count) => {
   if (count === 1) return `${formatEuros(cents)} for 1 person.`;
-  const share = Math.floor(cents / count);
-  const shares = cents % count ? `${formatEuros(share)} or ${formatEuros(share + 1)}` : formatEuros(share);
-  return `${shares} each for ${count} people.`;
+  const shares = splitEqually(cents, count);
+  const [most, least] = [shares[0], shares.at(-1)].map(formatEuros);
+  return `${most === least ? most : `${least} or ${most}`} each for ${count} people.`;
 };
