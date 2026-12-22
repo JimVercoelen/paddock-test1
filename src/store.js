@@ -1,3 +1,4 @@
+import { areCosts } from './cost.js';
 import { checkTrip, isValid } from './trip.js';
 
 export const TRIP_KEY = 'trip';
@@ -8,7 +9,7 @@ const isTrip = (trip) => {
     isValid(checkTrip(trip)) &&
     ids.every((id) => Number.isSafeInteger(id) && id > 0) &&
     new Set(ids).size === ids.length &&
-    Array.isArray(trip.costs)
+    areCosts(trip.costs, ids)
   );
 };
 

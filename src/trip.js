@@ -1,10 +1,10 @@
+import { cleanText } from './text.js';
+
 export const MIN_PEOPLE = 3;
 export const MAX_PEOPLE = 8;
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-const cleanName = (name) => name.normalize('NFC').trim().replace(/\s+/g, ' ');
 
 const parseDay = (day) => new Date(`${day}T00:00:00Z`);
 
@@ -40,7 +40,7 @@ export const formatDates = (start, end) => {
 const checkPeople = (people) => {
   const taken = new Map();
   return people.map((person) => {
-    const name = cleanName(person.name);
+    const name = cleanText(person.name);
     if (!name) return 'Give this person a name.';
     const key = name.toLowerCase();
     if (taken.has(key)) return `There is already someone called ${taken.get(key)}.`;
@@ -52,7 +52,7 @@ const checkPeople = (people) => {
 // Returns a message per field that breaks a rule, and {} when the trip can be saved.
 export const checkTrip = ({ name, start, end, people }) => {
   const errors = {};
-  if (!cleanName(name)) errors.name = 'Give the trip a name.';
+  if (!cleanText(name)) errors.name = 'Give the trip a name.';
   if (!isDay(start)) errors.start = 'Pick a start date.';
   if (!isDay(end)) errors.end = 'Pick an end date.';
   if (!errors.start && !errors.end && end < start) errors.end = "The trip can't end before it starts.";
@@ -70,10 +70,10 @@ export const buildTrip = (draft, kept) => {
   const used = [...(kept?.people ?? []), ...draft.people].map((person) => person.id ?? 0);
   let lastId = Math.max(0, ...used);
   return {
-    name: cleanName(draft.name),
+    name: cleanText(draft.name),
     start: draft.start,
     end: draft.end,
-    people: draft.people.map((person) => ({ id: person.id ?? ++lastId, name: cleanName(person.name) })),
+    people: draft.people.map((person) => ({ id: person.id ?? ++lastId, name: cleanText(person.name) })),
     costs: kept?.costs ?? [],
   };
 };
