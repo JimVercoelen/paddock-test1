@@ -32,6 +32,11 @@ export const startTrip = async (page, trip = TRIP) => {
   await expect(page.getByRole('heading', { level: 1, name: trip.name })).toBeVisible();
 };
 
+export const heading = (page, name) => page.getByRole('heading', { level: 1, name, exact: true });
+export const button = (page, name) => page.getByRole('button', { name, exact: true });
+export const balanceRows = (page) => page.getByRole('list', { name: 'Balances' }).getByRole('listitem');
+export const paymentRows = (page) => page.getByRole('list', { name: 'To settle up' }).getByRole('listitem');
+
 export const names = (page) => page.getByRole('list', { name: 'People' }).getByRole('listitem');
 
 export const costRows = (page) => page.getByRole('list', { name: 'Costs' }).getByRole('listitem');
