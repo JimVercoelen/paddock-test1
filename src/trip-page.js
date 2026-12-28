@@ -129,7 +129,9 @@ export const tripPage = (root, keep) => {
   const title = () =>
     el('div', { class: 'title' },
       el('p', { class: 'quiet' }, 'Trip'),
-      el('h1', {}, trip.name, ' ', el('button', { id: 'rename', type: 'button', class: 'link', on: { click: openRename } }, 'Rename')));
+      el('h1', {}, trip.name),
+      ' ',
+      el('button', { id: 'rename', type: 'button', class: 'link', on: { click: openRename } }, 'Rename'));
 
   const eraseTrip = () => {
     renaming = false;
@@ -157,14 +159,15 @@ export const tripPage = (root, keep) => {
   const chip = ({ id, name }) =>
     el('li', { class: 'chip' },
       el('span', {}, name),
-      el('button', { type: 'button', 'aria-label': `Remove ${name}`, on: { click: () => change('friend-name', removeFriend(trip, id), '#friend-name') } }, '×'));
+      el('button', { type: 'button', 'aria-label': `Remove ${name}`, on: { click: () => change('friend-name', removeFriend(trip, id), '#friends-title') } }, '×'));
 
   const friendsCard = () => {
     const full = isFull(trip);
     const hint = groupHint(trip);
     return el('section', { class: 'card', 'aria-labelledby': 'friends-title' },
       el('div', { class: 'card-head' },
-        el('h2', { id: 'friends-title' }, 'Friends'),
+        // Takes the focus after a removal: the name field would open a phone's keyboard.
+        el('h2', { id: 'friends-title', tabindex: '-1' }, 'Friends'),
         el('span', { class: 'quiet' }, `${trip.friends.length} of ${MAX_FRIENDS}`)),
       trip.friends.length ? el('ul', { class: 'chips' }, ...trip.friends.map(chip)) : null,
       form({ class: 'field-row' }, add,

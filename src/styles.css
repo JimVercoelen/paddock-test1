@@ -64,7 +64,7 @@ button {
   outline-offset: 2px;
 }
 
-.message:focus {
+[tabindex='-1']:focus {
   outline: none;
 }
 
@@ -230,6 +230,10 @@ button {
 .title,
 .rename {
   min-width: 0;
+}
+
+.title h1 {
+  display: inline;
 }
 
 .rename {
