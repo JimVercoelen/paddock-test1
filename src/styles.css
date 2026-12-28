@@ -331,6 +331,155 @@ dialog p {
   gap: 8px;
 }
 
+.costs {
+  padding: 0;
+  list-style: none;
+}
+
+.costs li + li {
+  border-top: 1px solid var(--card-edge);
+}
+
+.cost {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  width: 100%;
+  padding: 12px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.cost-name,
+.cost-amount {
+  font-weight: 600;
+}
+
+.cost-amount {
+  font-variant-numeric: tabular-nums;
+}
+
+.cost-who {
+  grid-column: 1 / -1;
+  color: var(--quiet);
+  font-size: 14px;
+}
+
+.empty-note {
+  padding: 18px 8px 10px;
+  color: var(--quiet);
+  text-align: center;
+}
+
+.empty-note strong {
+  color: var(--text);
+}
+
+.cost-dialog {
+  max-width: 460px;
+}
+
+.cost-dialog label:not(.pick),
+.cost-dialog .label {
+  display: block;
+  margin: 16px 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.cost-dialog .note {
+  margin: 6px 0 0;
+  color: var(--quiet);
+  font-size: 14px;
+}
+
+.cost-dialog .note:empty {
+  display: none;
+}
+
+.cost-dialog .note.refused {
+  color: var(--red-text);
+}
+
+.cost-dialog .choices {
+  align-items: center;
+  margin-top: 22px;
+}
+
+.link.remove {
+  min-height: 44px;
+  margin-right: auto;
+  color: var(--red);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.euro {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.euro .field {
+  width: 160px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pick {
+  position: relative;
+  max-width: 100%;
+}
+
+.pick input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.pick span {
+  display: block;
+  padding: 7px 14px;
+  border: 1px solid var(--field-edge);
+  border-radius: 19px;
+  font-size: 15px;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.pick :checked + span {
+  background: var(--green);
+  border-color: var(--green);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.pick [type='checkbox']:checked + span::before {
+  content: '✓ ';
+}
+
+.pick :focus-visible + span {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+.picks[aria-invalid] :not(:checked) + span {
+  border-color: var(--red);
+}
+
 @media (max-width: 599px) {
   .page-head:has(.rename) {
     align-items: stretch;
